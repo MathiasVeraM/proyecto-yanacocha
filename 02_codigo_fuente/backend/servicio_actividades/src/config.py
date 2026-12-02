@@ -21,6 +21,9 @@ ID_ROL_VETERINARIA = 2
 ID_ROL_MANEJO_ANIMAL = 3
 ID_ROL_VOLUNTARIO = 4
 ZONA_HORARIA = ZoneInfo("America/Guayaquil")
+
+# Broker de eventos de notificaciones. Si no se define, el servicio funciona igual pero no publica eventos.
+RABBITMQ_URL = os.getenv("RABBITMQ_URL") or None
 HORIZONTE_TOMAS_DIAS = int(os.getenv("HORIZONTE_TOMAS_DIAS", "30"))
 if HORIZONTE_TOMAS_DIAS < 1:
     raise RuntimeError("HORIZONTE_TOMAS_DIAS debe ser mayor que cero")

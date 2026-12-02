@@ -5,6 +5,8 @@ import os
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://localhost/test")
 os.environ.setdefault("SECRET_KEY", "clave-solo-para-pruebas-con-longitud-suficiente")
 os.environ.setdefault("ALGORITHM", "HS256")
+# Las pruebas nunca publican en RabbitMQ (aunque haya un .env con RABBITMQ_URL)
+os.environ["RABBITMQ_URL"] = ""
 
 from datetime import datetime, timedelta, timezone
 
