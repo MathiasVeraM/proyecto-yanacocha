@@ -1,6 +1,7 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
+from src.eventos import notificaciones
 from src.logica_negocio.codigo_animal import siguiente_codigo
 from src.modelos.fechas import hoy_local
 from src.logica_negocio.utilidades import datos_a_actualizar
@@ -9,6 +10,7 @@ from src.repositorios.recinto_repo import RecintoRepository
 from src.repositorios.taxonomia_repo import TaxonomiaRepository
 
 CAMPOS_OBLIGATORIOS = {"id_taxonomia", "id_recinto", "estado_actual", "fecha_ingreso"}
+ESTADO_FALLECIDO = "fallecido"
 # Si dos personas registran a la vez, el segundo reintenta con el siguiente número disponible
 INTENTOS_CODIGO = 3
 
@@ -50,10 +52,13 @@ class AnimalService:
             codigos = AnimalRepository.obtener_codigos_con_prefijo(db, prefijo)
             datos["codigo_animal"] = siguiente_codigo(prefijo, codigos)
             try:
-                return AnimalRepository.crear_animal(db, datos)
+                animal = AnimalRepository.crear_animal(db, datos)
             except IntegrityError:
                 # Otro registro tomó ese código justo antes: se recalcula
                 db.rollback()
+                continue
+            notificaciones.animal_ingresado(animal)
+            return animal
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="No se pudo generar un código único para el animal; intenta de nuevo"
@@ -62,6 +67,7 @@ class AnimalService:
     @staticmethod
     def actualizar_animal(db: Session, id_animal: int, animal_in):
         animal = AnimalService.animal_o_404(db, id_animal)
+        estado_anterior = animal.estado_actual
         datos = datos_a_actualizar(animal_in, CAMPOS_OBLIGATORIOS)
         if "id_taxonomia" in datos and not TaxonomiaRepository.obtener_por_id(db, datos["id_taxonomia"]):
             raise HTTPException(
@@ -70,4 +76,8 @@ class AnimalService:
             )
         if "id_recinto" in datos:
             _validar_recinto(db, datos["id_recinto"])
-        return AnimalRepository.actualizar_animal(db, animal, datos)
+        animal = AnimalRepository.actualizar_animal(db, animal, datos)
+        # Solo al pasar a fallecido: guardar la ficha otra vez no vuelve a notificar
+        if estado_anterior != ESTADO_FALLECIDO and animal.estado_actual == ESTADO_FALLECIDO:
+            notificaciones.animal_fallecido(animal)
+        return animal
