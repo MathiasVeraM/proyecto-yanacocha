@@ -5,6 +5,7 @@
 #
 #   Requisitos: que existan  gateway/.env, servicio_accesos/.env, servicio_gestion_animal/.env y
 #   servicio_actividades/.env  (ver el .env.example de cada carpeta). La SECRET_KEY debe ser la misma en los cuatro.
+#   También worker_notificaciones/.env (ver su .env.example).
 #   Además, RABBITMQ_USER y RABBITMQ_PASSWORD en el .env de esta carpeta (ver .env.example): las usa el
 #   broker de eventos de notificaciones y las URL de conexión de los servicios que publican.
 #
@@ -28,9 +29,13 @@ x-endurecido: &endurecido
 x-rabbitmq-url: &rabbitmq-url amqp://${RABBITMQ_USER:?Define RABBITMQ_USER en .env (ver .env.example)}:${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env (ver .env.example)}@rabbitmq:5672/
 
 services:
-  # Broker de eventos de notificaciones (RF-11). Sin puertos publicados: solo es alcanzable por la red backend.
+  # Broker de eventos de notificaciones (RF-11). Solo es alcanzable por la red backend; el único puerto
+  # publicado es el del panel de administración, y únicamente en 127.0.0.1.
   rabbitmq:
-    image: rabbitmq:3.13.7-alpine
+    image: rabbitmq:3.13.7-management-alpine
+    # SOLO DESARROLLO: en el servidor quitar este puerto (y, si se quiere, usar la imagen sin "-management")
+    ports:
+      - "127.0.0.1:15672:15672"
     # El nombre del nodo y su carpeta de datos dependen del hostname: se fija para no perder la cola al recrear el contenedor
     hostname: rabbitmq
     restart: unless-stopped
@@ -87,6 +92,24 @@ services:
     env_file: ./servicio_actividades/.env
     environment:
       RABBITMQ_URL: *rabbitmq-url
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [backend]
+
+  # Consume los eventos de RabbitMQ, guarda la bandeja y envía el push (FCM). No expone ningún puerto.
+  worker-notificaciones:
+    <<: *endurecido
+    build:
+      context: ./worker_notificaciones
+      target: runtime
+    image: yanacocha-worker-notificaciones:local
+    env_file: ./worker_notificaciones/.env
+    environment:
+      RABBITMQ_URL: *rabbitmq-url
+    volumes:
+      # Credencial de Firebase (no se versiona). Ruta dentro del contenedor: /run/secretos/<archivo>
+      - ./worker_notificaciones/secretos:/run/secretos:ro
     depends_on:
       rabbitmq:
         condition: service_healthy

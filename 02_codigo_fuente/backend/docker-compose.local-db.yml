@@ -112,6 +112,12 @@ services:
     depends_on: *espera-inicializacion
     networks: [datos]
 
+  worker-notificaciones:
+    environment:
+      DATABASE_URL: *database-url
+    depends_on: *espera-inicializacion
+    networks: [datos]
+
 networks:
   # La base solo es alcanzable desde los servicios (el gateway no entra aquí)
   datos:

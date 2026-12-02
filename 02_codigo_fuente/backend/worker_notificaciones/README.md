@@ -6,8 +6,61 @@ Cloud Messaging (FCM) a los dispositivos Android. Cubre el RF-11.
 
 **No expone ningún puerto.** Solo hace conexiones de salida: RabbitMQ, PostgreSQL y FCM.
 
-> Este README se completa a medida que se construye el worker. Por ahora contiene el contrato de eventos
-> (el acuerdo entre quienes publican y el worker).
+## Cómo funciona
+
+1. Los servicios publican un evento en el exchange `notificaciones` de RabbitMQ.
+2. El worker lo toma de su cola `notificaciones.push` y valida el mensaje contra el contrato.
+3. Según el `tipo`, consulta los roles destino y busca los usuarios activos de esos roles (tabla `public.usuario`, solo lectura).
+4. Guarda una notificación por usuario en `notificaciones.notificacion`. Si el evento ya se había procesado, no duplica nada.
+5. Envía el push por FCM a los dispositivos Android activos de esos usuarios y registra cada intento en `notificaciones.envio_notificacion`.
+6. Si FCM informa que un token ya no sirve, lo desactiva.
+
+Los usuarios de la web no reciben push: ven la notificación en su bandeja.
+
+## Estructura
+
+```
+worker_notificaciones/
+├── Dockerfile, requirements*.txt, pytest.ini, .env.example
+├── sql/                      # esquema notificaciones
+├── src/
+│   ├── main.py               # arma las piezas y arranca
+│   ├── config.py             # variables de entorno
+│   ├── eventos/              # contrato del mensaje (evento.py) y catálogo de roles y prioridades (catalogo.py)
+│   ├── servicio/             # caso de uso (procesar_evento.py) e interfaces que necesita (puertos.py)
+│   ├── repositorios/         # acceso a PostgreSQL: usuarios, bandeja, envíos, dispositivos
+│   ├── push/                 # envío por FCM (fcm.py) o desactivado (desactivado.py)
+│   └── consumidor/           # lectura de RabbitMQ (rabbitmq.py) y marca de vida (latido.py)
+└── tests/
+```
+
+Para agregar un evento nuevo basta con sumarlo a `TipoEvento` y a `REGLAS` en `eventos/catalogo.py`.
+El procesador depende de las interfaces de `puertos.py`, no de PostgreSQL ni de Firebase; solo `main.py` conoce las clases concretas.
+
+## Configuración
+
+Variables en `worker_notificaciones/.env` (ver `.env.example`):
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `DATABASE_URL` | sí | Misma base que usan los demás servicios |
+| `RABBITMQ_URL` | sí | En Docker Compose la define el compose |
+| `FIREBASE_CREDENTIALS_FILE` | no | Cuenta de servicio de Firebase. Sin ella se guarda la bandeja pero no se envía push |
+| `WORKER_PREFETCH` | no | Mensajes en vuelo (10 por defecto) |
+| `WORKER_SEGUNDOS_REINTENTO` | no | Espera antes de reconectar a RabbitMQ (5 por defecto) |
+
+La credencial de Firebase se coloca en `worker_notificaciones/secretos/` (no se versiona) y el compose la monta en
+`/run/secretos/`, por ejemplo `FIREBASE_CREDENTIALS_FILE=/run/secretos/firebase-service-account.json`.
+
+## Qué pasa cuando algo falla
+
+- **Mensaje que no cumple el contrato, o error al procesarlo:** va a la cola `notificaciones.push.fallidos` para revisarlo a mano. No se reencola, para no quedar en un ciclo.
+- **RabbitMQ se cae:** el worker reconecta solo.
+- **Un push falla (FCM caído, por ejemplo):** queda registrado como `fallida`, la notificación sigue en la bandeja y el worker continúa. Solo se reintenta si el mensaje se vuelve a entregar.
+- **Mensaje entregado dos veces:** no duplica notificaciones (índice único) ni pushes ya enviados.
+- **La cola `notificaciones.push` la crea el worker al arrancar.** Los eventos publicados antes de que el worker haya corrido por primera vez se pierden, porque el exchange no tiene a dónde enviarlos.
+
+El estado del contenedor (`healthy`) depende de un archivo que el worker actualiza mientras está conectado a RabbitMQ.
 
 ## Contrato de eventos
 
