@@ -1,3 +1,3 @@
-from src.rutas import accesos_router, actividades_router, gestion_animal_router
+from src.rutas import accesos_router, actividades_router, gestion_animal_router, notificaciones_router
 
-__all__ = ["accesos_router", "actividades_router", "gestion_animal_router"]
+__all__ = ["accesos_router", "actividades_router", "gestion_animal_router", "notificaciones_router"]

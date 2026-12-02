@@ -36,6 +36,17 @@ def verificar_token_access(token: str = Depends(oauth2_scheme)):
     except jwt.PyJWTError:
         raise credentials_exception
     
+def obtener_id_usuario(token_valido: dict = Depends(verificar_token_access)) -> int:
+    # El id sale del token firmado; un token sin id_usuario no puede usar rutas propias de un usuario
+    id_usuario = token_valido.get("id_usuario")
+    if not isinstance(id_usuario, int) or isinstance(id_usuario, bool):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="El token no identifica a un usuario",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return id_usuario
+
 def verificar_es_admin(token_valido: dict = Depends(verificar_token_access)):
     if token_valido.get("id_rol") != 1:
         raise HTTPException(
