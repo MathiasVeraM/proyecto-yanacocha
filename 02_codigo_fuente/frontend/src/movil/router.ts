@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { MODULO_PLANIFICACION } from '@/config/modulos'
-import { useAuthStore } from '@/stores/auth'
+import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
+import { useAuthStore } from '@/compartido/stores/auth'
 
 // Rutas de la app móvil: pocas pantallas y planas (todo a máximo unos toques de la principal).
 // Hash en vez de historial HTML5: el WebView de Android no tiene servidor que resuelva rutas.

@@ -1,0 +1,49 @@
+# Desarrollo del frontend con Docker.
+#
+#   docker compose up            → compila el APK (una vez) y deja la web en http://localhost:5173
+#   docker compose up web        → solo la web (pnpm dev)
+#   docker compose run --rm apk  → solo el APK  →  ./apk-salida/yanacocha-debug.apk
+#
+# Las direcciones del gateway se leen del archivo .env de esta carpeta (ver .env.example).
+name: yanacocha-frontend
+
+services:
+  # Genera el APK con los mismos pasos que Dockerfile.apk (docker/construir-apk.sh)
+  apk:
+    build:
+      context: .
+      dockerfile: Dockerfile.apk
+      target: toolchain
+    environment:
+      # IP del PC donde corre el gateway (teléfono real) o 10.0.2.2 (emulador)
+      VITE_API_URL: ${APK_API_URL:-http://10.0.2.2:8000}
+      APK_TIPO: ${APK_TIPO:-debug}
+    command: construir-apk
+    volumes:
+      - .:/src:ro                 # código (solo lectura: tu carpeta no se modifica)
+      - apk_trabajo:/app          # node_modules y compilación (hace los builds siguientes rápidos)
+      - gradle_cache:/root/.gradle
+      - pnpm_store:/root/.local/share/pnpm/store
+      - ./apk-salida:/salida      # aquí aparece el APK
+
+  # Web en modo desarrollo (pnpm dev) con recarga en caliente
+  web:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    environment:
+      # El navegador está en tu PC, así que el gateway es localhost
+      VITE_API_URL: ${WEB_API_URL:-http://localhost:8000}
+      CI: "true"
+    command: sh -c "corepack enable && corepack prepare pnpm@10.29.2 --activate && pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - web_node_modules:/app/node_modules   # no mezcla el node_modules de Windows
+      - pnpm_store:/root/.local/share/pnpm/store
+
+volumes:
+  apk_trabajo:
+  gradle_cache:
+  pnpm_store:
+  web_node_modules:

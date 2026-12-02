@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import { CATEGORIAS_OBSERVACION, SEVERIDADES, generaAlerta } from '@/config/actividades'
-import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/types/actividades'
+import { CATEGORIAS_OBSERVACION, SEVERIDADES, generaAlerta } from '@/compartido/config/actividades'
+import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/compartido/types/actividades'
 
 const props = defineProps<{ actividad: Actividad }>()
 const emit = defineEmits<{

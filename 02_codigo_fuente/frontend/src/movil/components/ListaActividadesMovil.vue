@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { estaAtrasada } from '@/config/actividades'
-import { useAuthStore } from '@/stores/auth'
-import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/types/actividades'
+import { estaAtrasada } from '@/compartido/config/actividades'
+import { useAuthStore } from '@/compartido/stores/auth'
+import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/compartido/types/actividades'
 import { ahoraCentro } from '../offline/tiempo'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
