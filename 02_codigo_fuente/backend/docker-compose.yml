@@ -5,6 +5,8 @@
 #
 #   Requisitos: que existan  gateway/.env, servicio_accesos/.env, servicio_gestion_animal/.env y
 #   servicio_actividades/.env  (ver el .env.example de cada carpeta). La SECRET_KEY debe ser la misma en los cuatro.
+#   Además, RABBITMQ_USER y RABBITMQ_PASSWORD en el .env de esta carpeta (ver .env.example): las usa el
+#   broker de eventos de notificaciones y las URL de conexión de los servicios que publican.
 #
 #   docker compose up -d --build --wait
 #   docker compose down
@@ -22,7 +24,34 @@ x-endurecido: &endurecido
   tmpfs: ["/tmp"]
   restart: unless-stopped
 
+# URL del broker para los servicios que publican eventos. Dentro de Docker el host es "rabbitmq".
+x-rabbitmq-url: &rabbitmq-url amqp://${RABBITMQ_USER:?Define RABBITMQ_USER en .env (ver .env.example)}:${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env (ver .env.example)}@rabbitmq:5672/
+
 services:
+  # Broker de eventos de notificaciones (RF-11). Sin puertos publicados: solo es alcanzable por la red backend.
+  rabbitmq:
+    image: rabbitmq:3.13.7-alpine
+    # El nombre del nodo y su carpeta de datos dependen del hostname: se fija para no perder la cola al recrear el contenedor
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Define RABBITMQ_USER en .env (ver .env.example)}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env (ver .env.example)}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    security_opt: ["no-new-privileges:true"]
+    # No lleva read_only: el entrypoint escribe su configuración en /etc/rabbitmq.
+    # Estas capacidades las necesita el entrypoint para preparar los datos y bajar de root al usuario rabbitmq.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks: [backend]
+
   accesos:
     <<: *endurecido
     build:
@@ -43,6 +72,10 @@ services:
     environment:
       # Dentro de Docker los servicios se llaman por su nombre, no por localhost
       ACTIVIDADES_SERVICE_URL: http://actividades:8003
+      RABBITMQ_URL: *rabbitmq-url
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     networks: [backend]
 
   actividades:
@@ -52,6 +85,11 @@ services:
       target: runtime
     image: yanacocha-actividades:local
     env_file: ./servicio_actividades/.env
+    environment:
+      RABBITMQ_URL: *rabbitmq-url
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     networks: [backend]
 
   gateway:
@@ -81,3 +119,7 @@ services:
 networks:
   # Tráfico entre el gateway y los servicios, y salida hacia la base de datos y servicios externos
   backend:
+
+volumes:
+  # Colas y mensajes pendientes del broker; down conserva los datos, down -v los borra
+  rabbitmq-data:
