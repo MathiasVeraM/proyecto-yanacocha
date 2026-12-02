@@ -75,6 +75,12 @@ export function crearRouterWeb() {
             meta: { modulo: MODULO_ACCESOS },
           },
           {
+            // Todos los roles tienen su bandeja: no depende de ningún módulo
+            path: 'notificaciones',
+            name: 'notificaciones',
+            component: () => import('@/web/views/NotificacionesView.vue'),
+          },
+          {
             path: 'sin-acceso',
             name: 'sin-acceso',
             component: () => import('@/web/views/SinAccesoView.vue'),

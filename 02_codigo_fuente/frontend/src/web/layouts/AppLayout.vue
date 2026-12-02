@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import AppSidebar from '@/web/components/AppSidebar.vue'
+import NotificacionesCampana from '@/web/components/NotificacionesCampana.vue'
 import UserAvatar from '@/web/components/UserAvatar.vue'
 import { useMenuLateral } from '@/web/composables/useMenuLateral'
 import { useAuthStore } from '@/compartido/stores/auth'
+import { useNotificacionesStore } from '@/compartido/stores/notificaciones'
 import { useRolesStore } from '@/web/stores/roles'
 
 const auth = useAuthStore()
 const router = useRouter()
 const { contraido } = useMenuLateral()
 const rolesStore = useRolesStore()
+const notificaciones = useNotificacionesStore()
 
 const nombreRol = computed(() => rolesStore.nombreDe(auth.payload?.id_rol))
 const correo = computed(() => auth.payload?.sub ?? '')
@@ -24,7 +27,11 @@ onMounted(() => {
   rolesStore.cargar().catch(() => {
     // Si falla, los nombres de rol se muestran como "—"
   })
+  notificaciones.iniciarSondeo()
 })
+
+// Al salir (cerrar sesión o token vencido) no debe quedar nada de la persona anterior
+onUnmounted(() => notificaciones.limpiar())
 </script>
 
 <template>
@@ -36,12 +43,7 @@ onMounted(() => {
         <!-- Las vistas teletransportan aquí su enlace de regreso (p. ej. "Volver a fichas") -->
         <div id="cabecera-navegacion" class="cabecera-navegacion"></div>
 
-        <button class="bell" aria-label="Notificaciones">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-            <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" />
-            <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
-          </svg>
-        </button>
+        <NotificacionesCampana />
 
         <details class="account-menu">
           <summary class="account-button" aria-label="Menú de usuario">
@@ -119,46 +121,6 @@ onMounted(() => {
   padding: 0 24px 0 32px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-}
-
-/* Campana y botón de usuario: botones claros, bien redondeados y con sombra suave */
-.bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 12px;
-  color: var(--color-text);
-  box-shadow: 0 1px 3px rgba(35, 40, 31, 0.06);
-}
-
-.bell:hover {
-  background: var(--color-surface-alt);
-}
-
-.bell svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.bell-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--color-danger);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 15px;
 }
 
 .account-menu {

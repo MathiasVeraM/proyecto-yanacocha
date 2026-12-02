@@ -1,4 +1,5 @@
 import os
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 
@@ -18,6 +19,9 @@ RABBITMQ_URL = _obligatoria("RABBITMQ_URL")
 # Cuenta de servicio de Firebase (archivo JSON). Si no se define, el worker guarda las
 # notificaciones en la bandeja pero no envía push.
 FIREBASE_CREDENTIALS_FILE = os.getenv("FIREBASE_CREDENTIALS_FILE") or None
+
+# El servidor de la base está en UTC; las fechas de las notificaciones se guardan en hora del centro
+ZONA_HORARIA = ZoneInfo("America/Guayaquil")
 
 # Mensajes que RabbitMQ entrega al worker sin esperar confirmación
 PREFETCH = int(os.getenv("WORKER_PREFETCH", "10"))

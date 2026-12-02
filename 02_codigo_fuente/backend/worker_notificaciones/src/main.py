@@ -32,7 +32,7 @@ def main() -> None:
     engine = crear_engine(config.DATABASE_URL)
     procesador = ProcesadorEventos(
         usuarios=UsuariosSql(engine),
-        bandeja=BandejaSql(engine),
+        bandeja=BandejaSql(engine, config.ZONA_HORARIA),
         envios=EnviosSql(engine),
         dispositivos=DispositivosSql(engine),
         enviador=crear_enviador(),
