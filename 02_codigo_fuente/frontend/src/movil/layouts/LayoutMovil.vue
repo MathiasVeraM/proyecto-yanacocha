@@ -1,27 +1,41 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { App } from '@capacitor/app'
 import logoIcono from '@/compartido/assets/images/logo-yanacocha-icono.png'
-import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
+import UserAvatar from '@/compartido/components/UserAvatar.vue'
+import { ITEMS_NAVEGACION, MODULO_PLANIFICACION } from '@/compartido/config/modulos'
 import { useAuthStore } from '@/compartido/stores/auth'
 import { useNotificacionesStore } from '@/compartido/stores/notificaciones'
+import { useRolesStore } from '@/compartido/stores/roles'
+import MenuUsuarioMovil from '../components/MenuUsuarioMovil.vue'
+import { ICONOS_MODULO } from '../config/navegacion'
 import { iniciarPush, reintentarRegistroPush } from '../push/notificacionesPush'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const actividades = useActividadesMovilStore()
 const sync = useSincronizacionStore()
 const notificaciones = useNotificacionesStore()
+const roles = useRolesStore()
 
-// Los avisos son para todos los roles; las actividades y el envío sin conexión, solo para quien usa Planificación
+// Mismas pestañas que la web: solo los módulos a los que el rol tiene acceso
+const pestanas = computed(() => ITEMS_NAVEGACION.filter((item) => auth.tieneAcceso(item.codigoServicio)))
 const conPlanificacion = computed(() => auth.tieneAcceso(MODULO_PLANIFICACION))
+
+const titulo = computed(() => route.meta.titulo ?? 'Yanacocha')
+const correo = computed(() => auth.payload?.sub ?? '')
+const menuAbierto = ref(false)
 
 let escucha: { remove: () => Promise<void> } | null = null
 
 onMounted(async () => {
+  roles.cargar().catch(() => {
+    // Sin el catálogo de roles, el menú de usuario muestra "—"
+  })
   notificaciones.iniciarSondeo()
   void iniciarPush(router)
 
@@ -59,50 +73,48 @@ onBeforeUnmount(() => {
   <div class="app">
     <header class="barra">
       <img :src="logoIcono" alt="" class="logo" />
-      <span class="nombre">Yanacocha</span>
-      <span v-if="conPlanificacion" class="estado" :class="{ sin: !sync.hayRed }">
-        {{ sync.sincronizando ? 'Enviando…' : sync.hayRed ? 'En línea' : 'Sin conexión' }}
-      </span>
+      <h1 class="titulo">{{ titulo }}</h1>
+
+      <RouterLink
+        :to="{ name: 'notificaciones' }"
+        class="boton-barra"
+        :aria-label="notificaciones.noLeidas > 0 ? `Notificaciones, ${notificaciones.noLeidas} sin leer` : 'Notificaciones'"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2.2 2.2 0 0 0 4 0" />
+        </svg>
+        <b v-if="notificaciones.noLeidas" class="contador" aria-hidden="true">
+          {{ notificaciones.noLeidas > 99 ? '99+' : notificaciones.noLeidas }}
+        </b>
+      </RouterLink>
+
+      <button type="button" class="boton-barra avatar" aria-label="Menú de usuario" @click="menuAbierto = true">
+        <UserAvatar :nombre="correo" />
+      </button>
     </header>
 
     <main class="contenido">
       <RouterView />
     </main>
 
-    <nav class="pestanas" aria-label="Secciones">
-      <RouterLink v-if="conPlanificacion" :to="{ name: 'actividades' }" class="pestana">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 6.5l1.5 1.5L9 5.5M5 12.5L6.5 14 9 11.5M5 18.5L6.5 20 9 17.5M12 7h7M12 13h7M12 19h7" />
-        </svg>
-        Hoy
-      </RouterLink>
-      <RouterLink v-if="conPlanificacion" :to="{ name: 'calendario' }" class="pestana">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4.5 6.5h15v13h-15ZM4.5 10.5h15M8.5 4v4M15.5 4v4" />
-        </svg>
-        Calendario
-      </RouterLink>
-      <RouterLink v-if="conPlanificacion" :to="{ name: 'envio' }" class="pestana">
-        <span class="icono-con-contador">
+    <nav v-if="pestanas.length" class="pestanas" aria-label="Módulos">
+      <RouterLink
+        v-for="item in pestanas"
+        :key="item.ruta"
+        :to="{ name: item.ruta }"
+        class="pestana"
+        :class="{ activa: route.meta.modulo === item.codigoServicio }"
+      >
+        <span class="icono">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14" />
+            <path :d="ICONOS_MODULO[item.ruta]?.icono ?? ''" />
           </svg>
-          <b v-if="sync.totalPendientes" class="contador">{{ sync.totalPendientes }}</b>
         </span>
-        Envío
-      </RouterLink>
-      <RouterLink :to="{ name: 'notificaciones' }" class="pestana">
-        <span class="icono-con-contador">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2.2 2.2 0 0 0 4 0" />
-          </svg>
-          <b v-if="notificaciones.noLeidas" class="contador">
-            {{ notificaciones.noLeidas > 99 ? '99+' : notificaciones.noLeidas }}
-          </b>
-        </span>
-        Avisos
+        {{ ICONOS_MODULO[item.ruta]?.corto ?? item.label }}
       </RouterLink>
     </nav>
+
+    <MenuUsuarioMovil v-if="menuAbierto" @cerrar="menuAbierto = false" />
   </div>
 </template>
 
@@ -111,48 +123,98 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  background: var(--color-bg);
 }
 
+/* Barra superior: clara, como la de la versión web */
 .barra {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background: var(--color-dark);
-  color: #fff;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .logo {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
-.nombre {
+.titulo {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.estado {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-primary);
+.boton-barra {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgba(35, 40, 31, 0.06);
+}
+
+.boton-barra:active {
+  background: var(--color-surface-alt);
+}
+
+.boton-barra svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boton-barra.avatar {
+  padding: 0;
+}
+
+.boton-barra.avatar :deep(.avatar) {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   font-size: 12px;
-  font-weight: 600;
 }
 
-.estado.sin {
-  background: #87661a;
+.contador {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  border: 2px solid var(--color-surface);
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
 }
 
 .contenido {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding-bottom: 8px;
 }
 
+/* Barra inferior: una pestaña por módulo, igual que el menú lateral de la web */
 .pestanas {
   display: flex;
   background: var(--color-surface);
@@ -162,47 +224,42 @@ onBeforeUnmount(() => {
 
 .pestana {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 64px;
-  font-size: 12px;
+  gap: 3px;
+  min-height: 62px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--color-text-muted);
 }
 
-.pestana.router-link-exact-active {
+.icono {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background-color 0.15s;
+}
+
+.pestana.activa {
   color: var(--color-primary);
 }
 
+.pestana.activa .icono {
+  background: var(--color-primary-soft);
+}
+
 .pestana svg {
-  width: 24px;
-  height: 24px;
+  width: 23px;
+  height: 23px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.icono-con-contador {
-  position: relative;
-  display: inline-flex;
-}
-
-.contador {
-  position: absolute;
-  top: -6px;
-  right: -10px;
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--color-danger);
-  color: #fff;
-  font-size: 11px;
-  line-height: 18px;
-  text-align: center;
 }
 </style>

@@ -4,18 +4,16 @@ import { useRouter } from 'vue-router'
 import { ApiError } from '@/compartido/api/http'
 import { notificacionesApi } from '@/compartido/api/notificaciones'
 import ItemNotificacion from '@/compartido/components/ItemNotificacion.vue'
-import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
 import { useAuthStore } from '@/compartido/stores/auth'
 import { useNotificacionesStore } from '@/compartido/stores/notificaciones'
 import type { Notificacion } from '@/compartido/types/notificaciones'
-import { useCerrarSesionMovil } from '../composables/useCerrarSesionMovil'
+import { destinoDe } from '@/compartido/utils/destinoNotificacion'
 
 const TAMANO_PAGINA = 20
 
 const store = useNotificacionesStore()
 const auth = useAuthStore()
 const router = useRouter()
-const cerrarSesion = useCerrarSesionMovil()
 
 type Filtro = 'todas' | 'no-leidas'
 
@@ -27,7 +25,6 @@ const cargandoMas = ref(false)
 const error = ref('')
 
 const soloNoLeidas = computed(() => filtro.value === 'no-leidas')
-const conPlanificacion = computed(() => auth.tieneAcceso(MODULO_PLANIFICACION))
 const resumen = computed(() => (store.noLeidas === 0 ? 'Estás al día' : `${store.noLeidas} sin leer`))
 
 function mensajeDe(e: unknown, porDefecto: string) {
@@ -43,7 +40,7 @@ async function cargar(silencioso = false) {
     notificaciones.value = pagina
     hayMas.value = pagina.length === TAMANO_PAGINA
   } catch (e) {
-    error.value = mensajeDe(e, 'No se pudieron cargar los avisos')
+    error.value = mensajeDe(e, 'No se pudieron cargar las notificaciones')
   } finally {
     cargando.value = false
   }
@@ -61,7 +58,7 @@ async function cargarMas() {
     notificaciones.value.push(...pagina)
     hayMas.value = pagina.length === TAMANO_PAGINA
   } catch (e) {
-    error.value = mensajeDe(e, 'No se pudieron cargar más avisos')
+    error.value = mensajeDe(e, 'No se pudieron cargar más notificaciones')
   } finally {
     cargandoMas.value = false
   }
@@ -81,10 +78,11 @@ async function abrir(notificacion: Notificacion) {
   } catch {
     // Sin señal: el aviso se marcará como leído cuando se pueda
   }
-  // Las observaciones llevan a las actividades; el resto de avisos no tiene pantalla en el móvil
-  if (conPlanificacion.value && notificacion.tipo.startsWith('observacion.')) {
-    void router.push({ name: 'actividades' })
-  }
+  // Lleva a la ficha o a Planificación, solo si el rol tiene acceso a ese módulo
+  const destino = destinoDe(notificacion)
+  if (!destino) return
+  const modulo = router.resolve(destino).meta.modulo
+  if (!modulo || auth.tieneAcceso(modulo)) void router.push(destino)
 }
 
 async function marcarTodas() {
@@ -98,7 +96,7 @@ async function marcarTodas() {
       notificaciones.value = notificaciones.value.map((n) => ({ ...n, leida: true }))
     }
   } catch (e) {
-    error.value = mensajeDe(e, 'No se pudieron marcar como leídos')
+    error.value = mensajeDe(e, 'No se pudieron marcar como leídas')
   }
 }
 
@@ -117,30 +115,27 @@ watch(
 <template>
   <div class="vista">
     <header class="cabecera">
-      <div>
-        <h1>Avisos</h1>
-        <p class="sutil">{{ resumen }}</p>
-      </div>
+      <p class="resumen">{{ resumen }}</p>
       <button type="button" class="m-btn m-btn-secundario" :disabled="store.noLeidas === 0" @click="marcarTodas">
-        Marcar leídos
+        Marcar leídas
       </button>
     </header>
 
-    <div class="filtros" role="group" aria-label="Filtrar avisos">
+    <div class="filtros" role="group" aria-label="Filtrar notificaciones">
       <button type="button" class="m-chip" :aria-pressed="filtro === 'todas'" @click="cambiarFiltro('todas')">
-        Todos
+        Todas
       </button>
       <button type="button" class="m-chip" :aria-pressed="filtro === 'no-leidas'" @click="cambiarFiltro('no-leidas')">
-        No leídos
+        No leídas
       </button>
     </div>
 
     <p v-if="error" class="alert-error">{{ error }}</p>
 
     <div class="bandeja">
-      <p v-if="cargando" class="vacio">Cargando avisos…</p>
+      <p v-if="cargando" class="vacio">Cargando notificaciones…</p>
       <p v-else-if="notificaciones.length === 0" class="vacio">
-        {{ soloNoLeidas ? 'No tienes avisos sin leer' : 'Todavía no tienes avisos' }}
+        {{ soloNoLeidas ? 'No tienes notificaciones sin leer' : 'Todavía no tienes notificaciones' }}
       </p>
       <ul v-else class="lista">
         <li v-for="n in notificaciones" :key="n.id_notificacion">
@@ -155,11 +150,6 @@ watch(
       </div>
     </div>
 
-    <!-- Quien no usa Planificación no tiene la pestaña de Envío, donde está el cierre de sesión -->
-    <section v-if="!conPlanificacion" class="cuenta">
-      <p class="sutil">Sesión: {{ auth.payload?.sub }}</p>
-      <button type="button" class="m-btn m-btn-secundario m-btn-bloque" @click="cerrarSesion">Cerrar sesión</button>
-    </section>
   </div>
 </template>
 
@@ -178,14 +168,9 @@ watch(
   gap: 12px;
 }
 
-h1 {
-  font-family: var(--font-serif);
-  font-size: 26px;
+.resumen {
+  font-size: 14px;
   font-weight: 600;
-}
-
-.sutil {
-  font-size: 13px;
   color: var(--color-text-muted);
 }
 
@@ -241,12 +226,5 @@ h1 {
   justify-content: center;
   padding: 12px;
   border-top: 1px solid var(--color-border);
-}
-
-.cuenta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
 }
 </style>
