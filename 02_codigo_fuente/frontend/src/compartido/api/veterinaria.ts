@@ -1,4 +1,4 @@
-import { request } from '../../compartido/api/http'
+import { request } from './http'
 import type { Actividad } from '@/compartido/types/actividades'
 import type {
   Diagnostico,
@@ -8,7 +8,7 @@ import type {
   Tratamiento,
   TratamientoCreate,
   TratamientoUpdate,
-} from '@/web/types/veterinaria'
+} from '@/compartido/types/veterinaria'
 
 const URL = '/api/animales'
 

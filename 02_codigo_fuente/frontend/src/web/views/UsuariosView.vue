@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import AppBadge, { type BadgeTone } from '@/web/components/AppBadge.vue'
+import AppBadge, { type BadgeTone } from '@/compartido/components/AppBadge.vue'
 import BaseModal from '@/web/components/BaseModal.vue'
 import PermisosMatriz from '@/web/components/PermisosMatriz.vue'
-import UserAvatar from '@/web/components/UserAvatar.vue'
+import UserAvatar from '@/compartido/components/UserAvatar.vue'
 import UsuarioFormModal from '@/web/components/UsuarioFormModal.vue'
-import { usuariosApi } from '@/web/api/usuarios'
+import { usuariosApi } from '@/compartido/api/usuarios'
 import { ApiError } from '@/compartido/api/http'
-import { useRolesStore } from '@/web/stores/roles'
+import { tonoDeRol } from '@/compartido/config/roles'
+import { useRolesStore } from '@/compartido/stores/roles'
 import type { Usuario } from '@/compartido/types'
 
 const rolesStore = useRolesStore()
@@ -25,20 +26,8 @@ const usuarioEditando = ref<Usuario | null>(null)
 const usuarioADesactivar = ref<Usuario | null>(null)
 const desactivando = ref(false)
 
-// Acepta tanto los nombres de la base de datos (Administrativa, Veterinaria, Voluntarios)
-// como sus variantes en masculino/singular
-const tonosPorRol: Record<string, BadgeTone> = {
-  administrativa: 'green',
-  administrador: 'green',
-  veterinaria: 'blue',
-  veterinario: 'blue',
-  'manejo de animales': 'amber',
-  voluntarios: 'indigo',
-  voluntario: 'indigo',
-}
-
 function tonoRol(idRol: number): BadgeTone {
-  return tonosPorRol[rolesStore.nombreDe(idRol).toLowerCase()] ?? 'gray'
+  return tonoDeRol(rolesStore.nombreDe(idRol))
 }
 
 function mensajeDe(e: unknown, porDefecto: string) {

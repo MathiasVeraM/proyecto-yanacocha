@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AnimalFoto from './AnimalFoto.vue'
-import { ESTADOS_ANIMAL, formatearFecha, iniciales, nombreClase } from '@/web/config/animales'
+import AnimalFoto from '@/compartido/components/AnimalFoto.vue'
+import { ESTADOS_ANIMAL, formatearFecha, iniciales, nombreClase } from '@/compartido/config/animales'
 import type { Animal } from '@/compartido/types/animales'
 
 defineProps<{ animal: Animal }>()

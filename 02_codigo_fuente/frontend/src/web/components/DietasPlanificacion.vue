@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { hoyIso, iniciales } from '@/web/config/animales'
+import { hoyIso, iniciales } from '@/compartido/config/animales'
 import { useAuthStore } from '@/compartido/stores/auth'
 import type { Dieta, UnidadCantidad } from '@/compartido/types/actividades'
 import type { AnimalReferencia } from '@/compartido/types/actividades'

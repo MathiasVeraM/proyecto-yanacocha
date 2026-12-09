@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { actividadesApi } from '@/compartido/api/actividades'
-import { consultas } from '@/web/api/consultas'
+import { consultas } from '@/compartido/api/consultas'
 import { sumarDias } from '@/compartido/config/actividades'
 import { ApiError } from '@/compartido/api/http'
-import { hoyIso, iniciales } from '@/web/config/animales'
+import { hoyIso, iniciales } from '@/compartido/config/animales'
 import type { AnimalReferencia } from '@/compartido/types/actividades'
 import type { Dieta, DietaCreate, UnidadCantidad, UnidadFrecuencia } from '@/compartido/types/actividades'
 

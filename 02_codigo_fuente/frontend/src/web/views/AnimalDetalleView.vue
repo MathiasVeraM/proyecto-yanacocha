@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import AnimalFoto from '@/web/components/AnimalFoto.vue'
+import AnimalFoto from '@/compartido/components/AnimalFoto.vue'
 import AnimalFormModal from '@/web/components/AnimalFormModal.vue'
-import AppBadge from '@/web/components/AppBadge.vue'
+import AppBadge from '@/compartido/components/AppBadge.vue'
 import SalidaModal from '@/web/components/SalidaModal.vue'
 import VeterinariaPanel from '@/web/components/VeterinariaPanel.vue'
 import { cargarEnDosPasadas, fijar, type Pasada } from '@/compartido/api/cache'
-import { clavesCache, consultas } from '@/web/api/consultas'
+import { clavesCache, consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
-import { ESTADOS_ANIMAL, ESTADOS_SALIDA, SEXOS, formatearFecha, hoyIso, nombreClase } from '@/web/config/animales'
+import { ESTADOS_ANIMAL, ESTADOS_SALIDA, SEXOS, formatearFecha, hoyIso, nombreClase } from '@/compartido/config/animales'
 import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
 import { useAuthStore } from '@/compartido/stores/auth'
 import type { Animal } from '@/compartido/types/animales'
 import type { Actividad, Dieta } from '@/compartido/types/actividades'
-import type { Diagnostico, Tratamiento } from '@/web/types/veterinaria'
+import type { Diagnostico, Tratamiento } from '@/compartido/types/veterinaria'
 
 const props = defineProps<{ id: string }>()
 

@@ -6,10 +6,10 @@
 // - Datos que cambian seguido (animales, actividades, registros veterinarios, dietas):
 //   por defecto se revalidan siempre. La pantalla decide si muestra lo guardado mientras
 //   tanto (pasando `alActualizar`) o si espera la respuesta nueva.
-import { consultar, TODA_LA_SESION, type OpcionesConsulta } from '../../compartido/api/cache'
+import { consultar, TODA_LA_SESION, type OpcionesConsulta } from './cache'
 import { animalesApi, recintosApi, taxonomiaApi } from './animales'
-import { actividadesApi, planificacionReferenciasApi } from '../../compartido/api/actividades'
-import { ApiError } from '../../compartido/api/http'
+import { actividadesApi, planificacionReferenciasApi } from './actividades'
+import { ApiError } from './http'
 import { veterinariaApi } from './veterinaria'
 import type { Animal, FiltrosAnimales, Recinto, Taxonomia } from '@/compartido/types/animales'
 import type {
@@ -20,7 +20,7 @@ import type {
   Observacion,
   ReferenciasPlanificacion,
 } from '@/compartido/types/actividades'
-import type { Diagnostico, SignosVitalesHistorial, Tratamiento } from '@/web/types/veterinaria'
+import type { Diagnostico, SignosVitalesHistorial, Tratamiento } from '@/compartido/types/veterinaria'
 
 // El primer tramo es el servicio: http.ts invalida por servicio cuando algo se modifica
 const clave = (servicio: 'animales' | 'actividades' | 'auth', ...partes: (string | number)[]) =>

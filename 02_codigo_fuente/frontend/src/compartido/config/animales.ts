@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/web/components/AppBadge.vue'
+import type { BadgeTone } from '@/compartido/components/AppBadge.vue'
 import type { EstadoAnimal, Sexo } from '@/compartido/types/animales'
 
 export const ESTADOS_ANIMAL: Record<EstadoAnimal, { label: string; tono: BadgeTone }> = {
@@ -42,6 +42,16 @@ export function formatearFecha(fecha: string) {
   const [anio, mes, dia] = fecha.split('-').map(Number)
   const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
   return `${dia} ${meses[mes! - 1]} ${anio}`
+}
+
+// `== null` cubre null y undefined (si la API no envía los campos de edad)
+export function formatearEdad(
+  anios: number | null | undefined,
+  meses: number | null | undefined,
+  legado?: string | null,
+) {
+  if (anios == null || meses == null) return legado || 'No registrada'
+  return `${anios} ${anios === 1 ? 'año' : 'años'} y ${meses} ${meses === 1 ? 'mes' : 'meses'}`
 }
 
 // Fecha de hoy en hora local, en formato "aaaa-mm-dd" para un <input type="date">

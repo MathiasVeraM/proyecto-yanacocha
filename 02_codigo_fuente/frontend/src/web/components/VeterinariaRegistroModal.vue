@@ -2,8 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 import BaseModal from '@/web/components/BaseModal.vue'
 import { ApiError } from '@/compartido/api/http'
-import { veterinariaApi } from '@/web/api/veterinaria'
-import { hoyIso } from '@/web/config/animales'
+import { veterinariaApi } from '@/compartido/api/veterinaria'
+import { hoyIso } from '@/compartido/config/animales'
 import type {
   Diagnostico,
   DiagnosticoCreate,
@@ -12,7 +12,7 @@ import type {
   Tratamiento,
   TratamientoCreate,
   UnidadFrecuenciaTratamiento,
-} from '@/web/types/veterinaria'
+} from '@/compartido/types/veterinaria'
 
 type RegistroExistente =
   | { tipo: 'diagnostico'; datos: Diagnostico }

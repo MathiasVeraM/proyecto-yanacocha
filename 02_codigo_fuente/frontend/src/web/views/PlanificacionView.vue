@@ -9,7 +9,7 @@ import PanelActividad from '@/web/components/planificacion/PanelActividad.vue'
 import PanelCrearActividad from '@/web/components/planificacion/PanelCrearActividad.vue'
 import { actividadesApi, renovarHorizonteDeSesion } from '@/compartido/api/actividades'
 import { cargarEnDosPasadas, fijar, type Pasada } from '@/compartido/api/cache'
-import { clavesCache, consultas } from '@/web/api/consultas'
+import { clavesCache, consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
 import {
   TIPOS_ACTIVIDAD,

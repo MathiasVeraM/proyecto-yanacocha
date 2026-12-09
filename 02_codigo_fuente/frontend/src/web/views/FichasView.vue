@@ -3,10 +3,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AnimalCard from '@/web/components/AnimalCard.vue'
 import AnimalFormModal from '@/web/components/AnimalFormModal.vue'
-import { consultas } from '@/web/api/consultas'
+import { consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
 import { useAuthStore } from '@/compartido/stores/auth'
-import { CLASES, ESTADOS_ANIMAL, ESTADOS_EN_CENTRO, nombreClase } from '@/web/config/animales'
+import { CLASES, ESTADOS_ANIMAL, ESTADOS_EN_CENTRO, nombreClase } from '@/compartido/config/animales'
 import type { Animal, EstadoAnimal, Recinto, Taxonomia } from '@/compartido/types/animales'
 
 const router = useRouter()

@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import IconoTipo from '@/compartido/components/IconoTipo.vue'
 import { actividadesApi, crucesDeError } from '@/compartido/api/actividades'
-import { consultas } from '@/web/api/consultas'
+import { consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
 import { TIPOS_ENRIQUECIMIENTO, TIPO_LABEL, deIso, diaCorto, sumarDias } from '@/compartido/config/actividades'
 import { useAhora } from '@/web/composables/useAhora'

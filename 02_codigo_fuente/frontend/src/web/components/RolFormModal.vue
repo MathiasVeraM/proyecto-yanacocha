@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
-import { rolesApi } from '@/web/api/roles'
+import { rolesApi } from '@/compartido/api/roles'
 import { ApiError } from '@/compartido/api/http'
 import type { Rol } from '@/compartido/types'
 
