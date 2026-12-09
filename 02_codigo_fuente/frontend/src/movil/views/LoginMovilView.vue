@@ -3,8 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError } from '@/compartido/api/http'
 import logo from '@/compartido/assets/images/logo-yanacocha.png'
-import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
 import { useAuthStore } from '@/compartido/stores/auth'
+import { inicioMovil } from '../router'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -20,12 +20,7 @@ async function iniciarSesion() {
   try {
     // En el móvil la sesión siempre se mantiene: se trabaja en campo, a menudo sin conexión
     await auth.login(form.correo, form.password, true)
-    if (!auth.tieneAcceso(MODULO_PLANIFICACION)) {
-      auth.logout()
-      error.value = 'Tu rol no tiene acceso a las actividades del centro.'
-      return
-    }
-    router.push({ name: 'actividades' })
+    router.push(inicioMovil())
   } catch (e) {
     error.value =
       e instanceof ApiError && e.status === 0
@@ -45,7 +40,7 @@ async function iniciarSesion() {
 
     <form class="tarjeta" @submit.prevent="iniciarSesion">
       <h1>¡Hola de nuevo!</h1>
-      <p class="sub">Accede para ver tus actividades</p>
+      <p class="sub">Accede para ver tus actividades y avisos</p>
 
       <div class="campo">
         <label for="correo">Correo</label>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color de acento de las notificaciones (verde primario de la app) -->
+    <color name="color_notificacion">#2E6B34</color>
+</resources>

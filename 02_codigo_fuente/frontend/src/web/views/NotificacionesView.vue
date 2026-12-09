@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import ItemNotificacion from '@/web/components/ItemNotificacion.vue'
+import ItemNotificacion from '@/compartido/components/ItemNotificacion.vue'
 import { notificacionesApi } from '@/compartido/api/notificaciones'
 import { ApiError } from '@/compartido/api/http'
 import { useNotificacionesStore } from '@/compartido/stores/notificaciones'

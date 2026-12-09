@@ -13,6 +13,8 @@ const INTERVALO_SONDEO_MS = 30_000
 export const useNotificacionesStore = defineStore('notificaciones', () => {
   const recientes = ref<Notificacion[]>([])
   const noLeidas = ref(0)
+  // Sube cada vez que se detecta una notificación nueva: las pantallas con su propia lista lo vigilan para recargarla
+  const llegadas = ref(0)
   const cargandoRecientes = ref(false)
   const errorRecientes = ref('')
 
@@ -55,10 +57,17 @@ export const useNotificacionesStore = defineStore('notificaciones', () => {
     const antes = noLeidas.value
     try {
       await actualizarConteo()
+      if (noLeidas.value > antes) llegadas.value++
       if (noLeidas.value !== antes) await cargarRecientes()
     } catch {
       // Sin conexión o servicio caído: se conserva lo que ya se mostraba
     }
+  }
+
+  // Llegó un push con la app abierta o se tocó una notificación: se actualiza lo que se ve
+  async function alLlegarNotificacion() {
+    llegadas.value++
+    await Promise.allSettled([actualizarConteo(), cargarRecientes()])
   }
 
   function iniciarSondeo() {
@@ -78,18 +87,22 @@ export const useNotificacionesStore = defineStore('notificaciones', () => {
     detenerSondeo()
     recientes.value = []
     noLeidas.value = 0
+    llegadas.value = 0
     errorRecientes.value = ''
   }
 
   return {
     recientes,
     noLeidas,
+    llegadas,
     cargandoRecientes,
     errorRecientes,
     cargarRecientes,
     actualizarConteo,
     marcarLeida,
     marcarTodasLeidas,
+    revisarNuevas,
+    alLlegarNotificacion,
     iniciarSondeo,
     detenerSondeo,
     limpiar,

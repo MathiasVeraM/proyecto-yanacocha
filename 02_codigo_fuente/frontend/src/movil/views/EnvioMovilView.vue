@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/compartido/stores/auth'
 import { CATEGORIAS_OBSERVACION } from '@/compartido/config/actividades'
+import { useCerrarSesionMovil } from '../composables/useCerrarSesionMovil'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
 
-const router = useRouter()
 const auth = useAuthStore()
+const salir = useCerrarSesionMovil()
 const actividades = useActividadesMovilStore()
 const sync = useSincronizacionStore()
 
@@ -17,13 +17,6 @@ function titulo(idActividad: number) {
 
 const hora = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`
 
-async function salir() {
-  // Lo que quedó sin enviar se conserva en el teléfono y se envía al volver a entrar
-  await sync.detener()
-  actividades.limpiar()
-  auth.logout()
-  router.push({ name: 'login' })
-}
 </script>
 
 <template>

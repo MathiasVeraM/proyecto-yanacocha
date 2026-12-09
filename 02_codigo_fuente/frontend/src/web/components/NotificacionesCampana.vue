@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import ItemNotificacion from '@/web/components/ItemNotificacion.vue'
+import ItemNotificacion from '@/compartido/components/ItemNotificacion.vue'
 import { useNotificacionesStore } from '@/compartido/stores/notificaciones'
 import { destinoDe } from '@/web/utils/notificaciones'
 import type { Notificacion } from '@/compartido/types/notificaciones'
