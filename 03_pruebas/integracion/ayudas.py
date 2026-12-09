@@ -22,7 +22,7 @@ ROL_VOLUNTARIO = 4
 DOMINIO_CORREOS = "pruebas-yanacocha.com"
 
 PROYECTO_COMPOSE = os.environ.get("COMPOSE_PROJECT_NAME", "yanacocha-test")
-PUERTO_INTERNO = {"accesos": 8001, "gestion-animal": 8002, "actividades": 8003}
+PUERTO_INTERNO = {"accesos": 8001, "gestion-animal": 8002, "actividades": 8003, "bienestar": 8005}
 
 
 # ---------- Fechas (siempre en hora de Ecuador) ----------

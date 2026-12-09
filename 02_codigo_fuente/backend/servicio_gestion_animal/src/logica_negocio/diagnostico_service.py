@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from src.eventos import notificaciones
+from src.eventos import bienestar, notificaciones
 from src.logica_negocio.animal_service import AnimalService
 from src.logica_negocio.utilidades import datos_a_actualizar
 from src.repositorios.diagnostico_repo import DiagnosticoRepository
@@ -33,6 +33,7 @@ class DiagnosticoService:
         diagnostico = DiagnosticoRepository.crear_diagnostico(db, datos, signos_vitales)
         if diagnostico.es_critico:
             notificaciones.diagnostico_critico(diagnostico, animal)
+        bienestar.diagnostico_guardado(diagnostico)
         return diagnostico
 
     @staticmethod
@@ -56,4 +57,5 @@ class DiagnosticoService:
         if diagnostico.es_critico and not era_critico:
             animal = AnimalService.animal_o_404(db, diagnostico.id_animal)
             notificaciones.diagnostico_critico(diagnostico, animal)
+        bienestar.diagnostico_guardado(diagnostico)
         return diagnostico

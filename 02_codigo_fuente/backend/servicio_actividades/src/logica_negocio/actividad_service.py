@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from src.config import HORIZONTE_TOMAS_DIAS
 from src.database import Base
 from src.esquemas.actividad_schema import ActividadBaseCreate
+from src.eventos import bienestar
 from src.modelos.actividad_alimentacion_model import ActividadAlimentacionModel
 from src.modelos.actividad_enriquecimiento_model import ActividadEnriquecimientoModel
 from src.modelos.actividad_entrenamiento_model import ActividadEntrenamientoModel
@@ -379,7 +380,7 @@ class ActividadService:
             if fecha_completada is not None
             else ahora_local()
         )
-        return ActividadRepository.completar(
+        actividad = ActividadRepository.completar(
             db,
             actividad,
             id_usuario,
@@ -387,6 +388,8 @@ class ActividadService:
             actualizar_observaciones,
             momento,
         )
+        bienestar.actividad_completada(actividad)
+        return actividad
 
     @staticmethod
     def reabrir(db: Session, id_actividad: int):
@@ -396,7 +399,9 @@ class ActividadService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="La actividad no está completada",
             )
-        return ActividadRepository.reabrir(db, actividad)
+        actividad = ActividadRepository.reabrir(db, actividad)
+        bienestar.actividad_reabierta(actividad)
+        return actividad
 
     @staticmethod
     def generar_tomas(

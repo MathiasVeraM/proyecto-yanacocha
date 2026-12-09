@@ -13,6 +13,7 @@ workflow de pruebas unitarias descubre las carpetas de ese directorio y las corr
 | `test_e_actividades.py` | crear, listar, calendario, completar, reabrir, duplicados, cruces y observaciones |
 | `test_f_dietas_tomas.py` | dietas y tomas de alimentación |
 | `test_g_integracion_servicios.py` | tratamiento -> dosis en Actividades, y Actividades caído |
+| `test_h_bienestar.py` | índice de bienestar: desglose, sin datos, historial, ponderaciones (solo administrador) y cálculos de solo lectura |
 
 ## Seguridad: nunca contra un entorno real
 

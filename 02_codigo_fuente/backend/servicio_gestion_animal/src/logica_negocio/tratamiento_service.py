@@ -1,9 +1,11 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
+from src.eventos import bienestar
 from src.logica_negocio.animal_service import AnimalService
 from src.logica_negocio.diagnostico_service import DiagnosticoService
 from src.logica_negocio.utilidades import datos_a_actualizar
 from src.modelos.fechas import hoy_local
+from src.repositorios.diagnostico_repo import DiagnosticoRepository
 from src.repositorios.tratamiento_repo import TratamientoRepository
 
 CAMPOS_OBLIGATORIOS = {
@@ -100,7 +102,9 @@ class TratamientoService:
         datos["id_diagnostico"] = id_diagnostico
         _fin_al_finalizar(datos, datos.get("estado"), fecha_inicio, datos.get("fecha_fin"))
         medicamentos = [medicamento.model_dump() for medicamento in tratamiento_in.medicamentos]
-        return TratamientoRepository.crear_tratamiento(db, datos, medicamentos)
+        tratamiento = TratamientoRepository.crear_tratamiento(db, datos, medicamentos)
+        bienestar.tratamiento_guardado(tratamiento, diagnostico.id_animal)
+        return tratamiento
 
     @staticmethod
     def actualizar_tratamiento(db: Session, id_tratamiento: int, tratamiento_in):
@@ -128,4 +132,9 @@ class TratamientoService:
         )
         if "medicamentos" in datos and datos["medicamentos"] is not None:
             datos["medicamentos"] = [_como_dict(medicamento) for medicamento in datos["medicamentos"]]
-        return TratamientoRepository.actualizar_tratamiento(db, tratamiento, datos)
+        tratamiento = TratamientoRepository.actualizar_tratamiento(db, tratamiento, datos)
+        # Ya se guardó: buscar el diagnóstico no debe convertir la respuesta en un error
+        diagnostico = DiagnosticoRepository.obtener_por_id(db, tratamiento.id_diagnostico)
+        if diagnostico is not None:
+            bienestar.tratamiento_guardado(tratamiento, diagnostico.id_animal)
+        return tratamiento

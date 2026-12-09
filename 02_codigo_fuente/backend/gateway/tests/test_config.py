@@ -95,3 +95,11 @@ def test_sin_secret_key_falla_al_iniciar(recargar_config, monkeypatch, valor):
 
     with pytest.raises(RuntimeError):
         recargar_config()
+
+
+def test_url_de_bienestar_por_defecto_y_desde_el_entorno(recargar_config, monkeypatch):
+    monkeypatch.delenv("BIENESTAR_SERVICE_URL", raising=False)
+    assert recargar_config().BIENESTAR_SERVICE_URL == "http://localhost:8005"
+
+    monkeypatch.setenv("BIENESTAR_SERVICE_URL", "http://bienestar:8005")
+    assert recargar_config().BIENESTAR_SERVICE_URL == "http://bienestar:8005"

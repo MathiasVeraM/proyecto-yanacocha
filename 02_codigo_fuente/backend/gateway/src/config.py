@@ -12,6 +12,9 @@ GESTION_ANIMAL_SERVICE_URL = os.getenv("GESTION_ANIMAL_SERVICE_URL", "http://loc
 # URL del microservicio de actividades
 ACTIVIDADES_SERVICE_URL = os.getenv("ACTIVIDADES_SERVICE_URL", "http://localhost:8004")
 
+# URL del microservicio de bienestar (índice de bienestar animal, HU-13)
+BIENESTAR_SERVICE_URL = os.getenv("BIENESTAR_SERVICE_URL", "http://localhost:8005")
+
 # Clave con la que accesos firma los tokens. Sin valor por defecto: si falta, el gateway no arranca. 
 # Debe ser igual a la del servicio de accesos en los .env.
 SECRET_KEY = os.getenv("SECRET_KEY")

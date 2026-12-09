@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
+import GuiaSeveridad from '@/compartido/components/GuiaSeveridad.vue'
 import { CATEGORIAS_OBSERVACION, SEVERIDADES, generaAlerta } from '@/compartido/config/actividades'
 import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/compartido/types/actividades'
 
@@ -69,6 +70,7 @@ function guardar() {
           {{ nivel.charAt(0).toUpperCase() + nivel.slice(1) }}
         </button>
       </div>
+      <GuiaSeveridad :categoria="form.categoria" :severidad="form.severidad" />
       <p v-if="alerta" class="aviso">Quedará marcada como alerta para el personal responsable.</p>
     </fieldset>
 
