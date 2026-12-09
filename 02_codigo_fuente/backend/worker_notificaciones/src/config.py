@@ -28,4 +28,4 @@ PREFETCH = int(os.getenv("WORKER_PREFETCH", "10"))
 # Segundos de espera antes de reconectar cuando se cae RabbitMQ
 SEGUNDOS_REINTENTO = int(os.getenv("WORKER_SEGUNDOS_REINTENTO", "5"))
 # Archivo que el worker actualiza mientras vive; lo revisa el HEALTHCHECK del contenedor
-RUTA_LATIDO = os.getenv("WORKER_RUTA_LATIDO", "/tmp/latido")
+RUTA_LATIDO = os.getenv("WORKER_RUTA_LATIDO", "/run/worker/latido")

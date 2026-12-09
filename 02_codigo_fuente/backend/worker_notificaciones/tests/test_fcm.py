@@ -56,3 +56,13 @@ def test_otros_errores_son_envio_fallido_sin_lanzar_excepcion(monkeypatch, excep
     resultado = EnviadorFcm(app=None).enviar(mensaje())
     assert resultado.estado is EstadoEnvio.FALLIDA
     assert resultado.error
+
+
+def test_crear_enviador_fcm_inicializa_firebase_con_la_credencial(monkeypatch):
+    credencial = object()
+    monkeypatch.setattr(fcm.credentials, "Certificate", lambda ruta: credencial if ruta == "firebase.json" else None)
+    monkeypatch.setattr(fcm.firebase_admin, "initialize_app", lambda cred: ("app", cred))
+
+    enviador = fcm.crear_enviador_fcm("firebase.json")
+
+    assert enviador._app == ("app", credencial)

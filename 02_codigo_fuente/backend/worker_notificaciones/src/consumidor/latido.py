@@ -8,4 +8,5 @@ class Latido:
         self._ruta = Path(ruta)
 
     def tocar(self) -> None:
+        self._ruta.parent.mkdir(parents=True, exist_ok=True)
         self._ruta.touch()

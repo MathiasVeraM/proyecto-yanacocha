@@ -15,17 +15,19 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+# Carpeta del latido (en compose se monta como tmpfs porque el sistema de archivos es de solo lectura)
+RUN mkdir -p /run/worker && chown app:app /run/worker && chmod 700 /run/worker
 WORKDIR /app
 
 # ---------- Etapa builder: compila las dependencias de ejecución en wheels ----------
 FROM base AS builder
 COPY requirements.txt .
-RUN pip wheel --wheel-dir /wheels -r requirements.txt
+RUN pip wheel --only-binary=:all: --wheel-dir /wheels -r requirements.txt
 
 # ---------- Etapa test: solo para correr pytest dentro de un contenedor (no es la imagen final) ----------
 FROM base AS test
 COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt
+RUN pip install --only-binary=:all: -r requirements-dev.txt
 COPY pytest.ini ./
 COPY src ./src
 COPY tests ./tests
@@ -37,13 +39,13 @@ FROM base AS runtime
 COPY requirements.txt .
 # Las wheels se montan desde builder: se instalan sin red y no quedan en ninguna capa
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
-    pip install --no-index --find-links=/wheels -r requirements.txt
+    pip install --only-binary=:all: --no-index --find-links=/wheels -r requirements.txt
 # Solo el código de la aplicación; pertenece a root, así que el usuario de ejecución no puede modificarlo
 COPY src ./src
 USER app
 
-# Sin puerto HTTP: el worker actualiza /tmp/latido mientras vive. Se considera sano si el archivo tiene menos de 60 s.
+# Sin puerto HTTP: el worker actualiza /run/worker/latido mientras vive. Se considera sano si el archivo tiene menos de 60 s.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/latido') < 60 else 1)"]
+    CMD ["python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/run/worker/latido') < 60 else 1)"]
 
 CMD ["python", "-m", "src.main"]

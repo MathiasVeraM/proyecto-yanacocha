@@ -107,6 +107,8 @@ services:
     env_file: ./worker_notificaciones/.env
     environment:
       RABBITMQ_URL: *rabbitmq-url
+    # Carpeta privada del latido (el sistema de archivos es de solo lectura); solo la escribe el usuario del worker
+    tmpfs: ["/tmp", "/run/worker:uid=10001,gid=10001,mode=0700"]
     volumes:
       # Credencial de Firebase (no se versiona). Ruta dentro del contenedor: /run/secretos/<archivo>
       - ./worker_notificaciones/secretos:/run/secretos:ro

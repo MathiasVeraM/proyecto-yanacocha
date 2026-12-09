@@ -1,6 +1,11 @@
 import json
+from unittest.mock import MagicMock
 from uuid import uuid4
 
+import pytest
+from pika.exceptions import AMQPConnectionError
+
+from src.consumidor import rabbitmq
 from src.consumidor.rabbitmq import ConsumidorRabbitMQ
 
 
@@ -76,3 +81,66 @@ def test_detener_marca_el_consumidor_como_detenido():
     consumidor.detener()
     # Con la señal activa, ejecutar() no intenta conectarse
     consumidor.ejecutar()
+
+
+# ---------- Conexión y ciclo de consumo (con pika simulado) ----------
+
+def conexion_falsa(mensajes):
+    canal = MagicMock()
+    canal.consume.return_value = iter(mensajes)
+    conexion = MagicMock()
+    conexion.channel.return_value = canal
+    conexion.is_open = True
+    return conexion, canal
+
+
+@pytest.fixture
+def sin_red(monkeypatch):
+    monkeypatch.setattr(rabbitmq.pika, "URLParameters", lambda url: url)
+
+
+def test_consumir_declara_la_topologia_y_atiende_los_mensajes(monkeypatch, sin_red):
+    metodo = MagicMock(delivery_tag=7)
+    conexion, canal = conexion_falsa([(None, None, None), (metodo, None, CUERPO_VALIDO)])
+    monkeypatch.setattr(rabbitmq.pika, "BlockingConnection", lambda _p: conexion)
+    procesador = ProcesadorFalso()
+
+    crear_consumidor(procesador)._consumir()
+
+    assert len(procesador.eventos) == 1
+    canal.basic_ack.assert_called_once_with(7)
+    canal.queue_bind.assert_any_call(rabbitmq.COLA_PUSH, rabbitmq.EXCHANGE_EVENTOS, routing_key="animal.ingresado")
+    canal.basic_qos.assert_called_once_with(prefetch_count=10)
+    conexion.close.assert_called_once()
+
+
+def test_consumir_se_detiene_al_recibir_la_senal_de_apagado(monkeypatch, sin_red):
+    metodo = MagicMock(delivery_tag=1)
+    conexion, canal = conexion_falsa([(metodo, None, CUERPO_VALIDO)])
+    monkeypatch.setattr(rabbitmq.pika, "BlockingConnection", lambda _p: conexion)
+    consumidor = crear_consumidor(ProcesadorFalso())
+    consumidor.detener()
+
+    consumidor._consumir()
+
+    canal.basic_ack.assert_not_called()
+
+
+def test_ejecutar_reintenta_cuando_se_cae_rabbitmq(monkeypatch):
+    consumidor = crear_consumidor(ProcesadorFalso())
+    intentos = []
+
+    def consumir():
+        intentos.append(1)
+        if len(intentos) == 1:
+            raise AMQPConnectionError("sin conexión")
+        consumidor.detener()
+
+    esperas = []
+    monkeypatch.setattr(consumidor, "_consumir", consumir)
+    monkeypatch.setattr(rabbitmq.time, "sleep", esperas.append)
+
+    consumidor.ejecutar()
+
+    assert len(intentos) == 2
+    assert esperas == [5]
