@@ -13,21 +13,21 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
+# Usuario sin privilegios y carpeta privada del latido (en compose se monta como tmpfs porque el sistema de archivos es de solo lectura)
 RUN groupadd --system --gid 10001 app \
- && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
-# Carpeta del latido (en compose se monta como tmpfs porque el sistema de archivos es de solo lectura)
-RUN mkdir -p /run/worker && chown app:app /run/worker && chmod 700 /run/worker
+ && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app \
+ && mkdir -p /run/worker && chown app:app /run/worker && chmod 700 /run/worker
 WORKDIR /app
 
 # ---------- Etapa builder: compila las dependencias de ejecución en wheels ----------
 FROM base AS builder
 COPY requirements.txt .
-RUN pip wheel --only-binary=:all: --wheel-dir /wheels -r requirements.txt
+RUN pip wheel --require-hashes --only-binary=:all: --wheel-dir /wheels -r requirements.txt
 
 # ---------- Etapa test: solo para correr pytest dentro de un contenedor (no es la imagen final) ----------
 FROM base AS test
 COPY requirements.txt requirements-dev.txt ./
-RUN pip install --only-binary=:all: -r requirements-dev.txt
+RUN pip install --require-hashes --only-binary=:all: -r requirements-dev.txt
 COPY pytest.ini ./
 COPY src ./src
 COPY tests ./tests
@@ -39,7 +39,7 @@ FROM base AS runtime
 COPY requirements.txt .
 # Las wheels se montan desde builder: se instalan sin red y no quedan en ninguna capa
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
-    pip install --only-binary=:all: --no-index --find-links=/wheels -r requirements.txt
+    pip install --require-hashes --only-binary=:all: --no-index --find-links=/wheels -r requirements.txt
 # Solo el código de la aplicación; pertenece a root, así que el usuario de ejecución no puede modificarlo
 COPY src ./src
 USER app

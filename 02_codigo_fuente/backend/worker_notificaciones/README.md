@@ -21,7 +21,7 @@ Los usuarios de la web no reciben push: ven la notificación en su bandeja.
 
 ```
 worker_notificaciones/
-├── Dockerfile, requirements*.txt, pytest.ini, .env.example
+├── Dockerfile, requirements*.in (directas), requirements*.txt (lock con hashes), pytest.ini, .env.example
 ├── sql/                      # esquema notificaciones
 ├── src/
 │   ├── main.py               # arma las piezas y arranca
@@ -147,3 +147,11 @@ publican el hecho y no deciden a quién le llega.
 - Publicar **después** del `commit` de la operación, nunca antes.
 - Si RabbitMQ no está disponible, registrar el error en el log y seguir: la operación del usuario no debe fallar.
 - No incluir contraseñas, correos ni otros datos personales en el mensaje.
+
+## Dependencias
+
+`requirements.txt` y `requirements-dev.txt` son archivos generados con hashes (el Dockerfile los instala con `--require-hashes`). Para cambiar una dependencia, editar `requirements.in` o `requirements-dev.in` y regenerarlos:
+
+```
+docker run --rm -v "$PWD:/w" -w /w python:3.12.12-slim-bookworm sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements.txt requirements.in && pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements-dev.txt requirements-dev.in"
+```
