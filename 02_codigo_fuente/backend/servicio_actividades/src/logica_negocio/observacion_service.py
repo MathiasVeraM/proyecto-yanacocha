@@ -4,6 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from src.esquemas.observacion_schema import ObservacionCreate
+from src.eventos import notificaciones
 from src.logica_negocio import reglas_actividad as reglas
 from src.logica_negocio.actividad_service import ActividadService
 from src.modelos.fechas import ahora_local
@@ -37,7 +38,7 @@ class ObservacionService:
             if datos.fecha_registro is not None
             else ahora_local()
         )
-        return ObservacionRepository.crear(
+        observacion = ObservacionRepository.crear(
             db,
             {
                 "id_actividad": id_actividad,
@@ -53,6 +54,8 @@ class ObservacionService:
                 "id_cliente": datos.id_cliente,
             },
         )
+        notificaciones.observacion_registrada(observacion, actividad)
+        return observacion
 
     @staticmethod
     def listar_por_actividad(db: Session, id_actividad: int) -> list:

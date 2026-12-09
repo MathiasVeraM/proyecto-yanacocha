@@ -1,19 +1,8 @@
-import './assets/styles/main.css'
-import './movil/estilos/movil.css'
-
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-
-import App from './App.vue'
-import router from './router'
-import { esMovil } from './movil/plataforma'
-
-// Los estilos de la app móvil cuelgan de esta clase y no afectan a la web
-if (esMovil) document.documentElement.classList.add('movil')
-
-const app = createApp(App)
-
-app.use(createPinia())
-app.use(router)
-
-app.mount('#app')
+// Punto de entrada único. Se elige la app al compilar (`--mode movil` → VITE_APP_MOVIL=true).
+// La condición lee la variable directamente (no `esMovil`) para que Vite la sustituya por un
+// literal y elimine la rama contraria: la web no lleva código móvil y el APK no lleva la web.
+if (import.meta.env.VITE_APP_MOVIL === 'true') {
+  import('@/movil/main')
+} else {
+  import('@/web/main')
+}

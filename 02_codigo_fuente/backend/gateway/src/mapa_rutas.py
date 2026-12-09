@@ -29,6 +29,10 @@ RUTAS_SOLO_TOKEN = {
     ("GET", "/api/auth/roles"),
 }
 
+# Prefijos cuyas rutas solo exigen un token válido, sin permiso de módulo: todos los roles tienen
+# su propia bandeja de notificaciones (cada usuario solo ve lo suyo, lo garantiza el servicio)
+PREFIJOS_SOLO_TOKEN = {"/api/notificaciones"}
+
 # Prefijo de ruta -> código de servicio
 MAPA_MODULOS = {
     "/api/auth": MODULO_ACCESOS,
@@ -39,6 +43,10 @@ MAPA_MODULOS = {
 
 def _normalizar(ruta: str) -> str:
     return ruta.rstrip("/") or "/"
+
+
+def _pertenece(ruta: str, prefijo: str) -> bool:
+    return ruta == prefijo or ruta.startswith(f"{prefijo}/")
 
 
 def resolver_regla(metodo: str, ruta: str) -> Optional[ReglaAcceso]:
@@ -52,7 +60,9 @@ def resolver_regla(metodo: str, ruta: str) -> Optional[ReglaAcceso]:
         return ReglaAcceso(NIVEL_TOKEN)
 
     # El prefijo se compara por segmentos completos: /api/authx no pertenece a /api/auth
+    if any(_pertenece(ruta, prefijo) for prefijo in PREFIJOS_SOLO_TOKEN):
+        return ReglaAcceso(NIVEL_TOKEN)
     for prefijo, codigo_servicio in MAPA_MODULOS.items():
-        if ruta == prefijo or ruta.startswith(f"{prefijo}/"):
+        if _pertenece(ruta, prefijo):
             return ReglaAcceso(NIVEL_MODULO, codigo_servicio)
     return None

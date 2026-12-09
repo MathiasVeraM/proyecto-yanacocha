@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import IconoTipo from '@/components/planificacion/IconoTipo.vue'
-import { TIPO_LABEL, diaLargo, horaCorta, horaFin, textoDuracion, duracionMinutos } from '@/config/actividades'
-import type { describirActividades } from '@/config/actividades'
-import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/types/actividades'
+import IconoTipo from '@/compartido/components/IconoTipo.vue'
+import { TIPO_LABEL, diaLargo, horaCorta, horaFin, textoDuracion, duracionMinutos } from '@/compartido/config/actividades'
+import type { describirActividades } from '@/compartido/config/actividades'
+import type { Actividad, CategoriaObservacion, SeveridadObservacion } from '@/compartido/types/actividades'
 import FormObservacionMovil from './FormObservacionMovil.vue'
 import HojaInferior from './HojaInferior.vue'
 

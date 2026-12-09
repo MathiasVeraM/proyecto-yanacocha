@@ -60,6 +60,7 @@ services:
       - ./servicio_accesos/sql:/sql/accesos:ro
       - ./servicio_gestion_animal/sql:/sql/gestion_animal:ro
       - ./servicio_actividades/sql:/sql/actividades:ro
+      - ./worker_notificaciones/sql:/sql/notificaciones:ro
     depends_on:
       db:
         condition: service_healthy
@@ -106,6 +107,12 @@ services:
     networks: [datos]
 
   actividades:
+    environment:
+      DATABASE_URL: *database-url
+    depends_on: *espera-inicializacion
+    networks: [datos]
+
+  worker-notificaciones:
     environment:
       DATABASE_URL: *database-url
     depends_on: *espera-inicializacion

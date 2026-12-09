@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { App } from '@capacitor/app'
-import logoIcono from '@/assets/images/logo-yanacocha-icono.png'
+import logoIcono from '@/compartido/assets/images/logo-yanacocha-icono.png'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
 

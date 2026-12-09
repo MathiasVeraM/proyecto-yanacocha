@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import IconoTipo from '@/components/planificacion/IconoTipo.vue'
-import { TIPO_LABEL, duracionMinutos, horaCorta, textoDuracion } from '@/config/actividades'
-import type { describirActividades } from '@/config/actividades'
-import type { Actividad } from '@/types/actividades'
+import IconoTipo from '@/compartido/components/IconoTipo.vue'
+import { TIPO_LABEL, duracionMinutos, horaCorta, textoDuracion } from '@/compartido/config/actividades'
+import type { describirActividades } from '@/compartido/config/actividades'
+import type { Actividad } from '@/compartido/types/actividades'
 
 defineProps<{
   actividad: Actividad

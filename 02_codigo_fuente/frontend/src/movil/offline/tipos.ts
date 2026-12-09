@@ -1,4 +1,4 @@
-import type { CategoriaObservacion, SeveridadObservacion } from '@/types/actividades'
+import type { CategoriaObservacion, SeveridadObservacion } from '@/compartido/types/actividades'
 
 // Lo que se registró en el teléfono y todavía no llegó al servidor
 export interface CompletarPendiente {

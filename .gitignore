@@ -14,6 +14,9 @@ __pycache__/
 !.env.example
 !.env.test.example
 
+# Credencial de Firebase del worker de notificaciones (cuenta de servicio)
+02_codigo_fuente/backend/worker_notificaciones/secretos/
+
 # Cobertura de pruebas de manera local
 .coverage
 coverage*.xml

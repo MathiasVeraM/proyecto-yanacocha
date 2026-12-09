@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ApiError } from '@/api/http'
-import logo from '@/assets/images/logo-yanacocha.png'
-import { MODULO_PLANIFICACION } from '@/config/modulos'
-import { useAuthStore } from '@/stores/auth'
+import { ApiError } from '@/compartido/api/http'
+import logo from '@/compartido/assets/images/logo-yanacocha.png'
+import { MODULO_PLANIFICACION } from '@/compartido/config/modulos'
+import { useAuthStore } from '@/compartido/stores/auth'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -97,7 +97,7 @@ async function iniciarSesion() {
   justify-content: center;
   gap: 24px;
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-  background: #1d3a1c url('@/assets/images/login-bg.png') center / cover no-repeat;
+  background: #1d3a1c url('@/compartido/assets/images/login-bg.png') center / cover no-repeat;
 }
 
 .logo {

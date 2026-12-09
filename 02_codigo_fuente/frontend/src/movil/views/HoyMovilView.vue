@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { diaLargo } from '@/config/actividades'
-import { useAuthStore } from '@/stores/auth'
+import { diaLargo } from '@/compartido/config/actividades'
+import { useAuthStore } from '@/compartido/stores/auth'
 import ListaActividadesMovil from '../components/ListaActividadesMovil.vue'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'

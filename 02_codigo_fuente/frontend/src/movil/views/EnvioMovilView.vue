@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { CATEGORIAS_OBSERVACION } from '@/config/actividades'
+import { useAuthStore } from '@/compartido/stores/auth'
+import { CATEGORIAS_OBSERVACION } from '@/compartido/config/actividades'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
 

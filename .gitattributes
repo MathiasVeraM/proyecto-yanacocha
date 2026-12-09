@@ -1,3 +1,6 @@
 # Los scripts de shell se ejecutan dentro de contenedores Linux: deben conservar finales de línea LF
 # aunque se clonen en Windows (un CRLF rompe el shebang y los comandos).
 *.sh text eol=lf
+
+# gradlew se ejecuta en contenedores Linux: un CRLF lo rompe
+gradlew text eol=lf

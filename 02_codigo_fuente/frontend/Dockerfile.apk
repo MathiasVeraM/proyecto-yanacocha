@@ -1,0 +1,56 @@
+# syntax=docker/dockerfile:1.7
+#
+# Genera el APK de la app móvil sin instalar Android Studio, Java ni Node en tu equipo.
+#
+#   docker build -f Dockerfile.apk --target export \
+#     --build-arg VITE_API_URL=http://192.168.1.50:8000 \
+#     --output type=local,dest=./apk-salida .
+#
+# Los pasos (instalar, compilar, cap sync, gradle) están en docker/construir-apk.sh y son los
+# mismos que ejecuta docker-compose.yml; también sirve tal cual en GitHub Actions.
+
+# ---- Herramientas: JDK + Node + pnpm + Android SDK -------------------------------------------
+FROM eclipse-temurin:21-jdk-jammy AS toolchain
+
+# Node (versión que exige package.json) tomado de su imagen oficial
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack \
+ && corepack enable \
+ && corepack prepare pnpm@10.29.2 --activate
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends rsync unzip curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+# Android SDK: solo lo que pide android/variables.gradle (compileSdk 36) y AGP 8.13
+ENV ANDROID_HOME=/opt/android-sdk
+ENV ANDROID_SDK_ROOT=/opt/android-sdk
+ARG CMDLINE_TOOLS=11076708
+RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
+ && curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS}_latest.zip" -o /tmp/tools.zip \
+ && unzip -q /tmp/tools.zip -d "$ANDROID_HOME/cmdline-tools" \
+ && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
+ && rm /tmp/tools.zip \
+ && yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null \
+ && "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+COPY docker/construir-apk.sh /usr/local/bin/construir-apk
+RUN chmod +x /usr/local/bin/construir-apk
+WORKDIR /app
+
+# ---- Compilación (docker build) --------------------------------------------------------------
+FROM toolchain AS build
+ARG VITE_API_URL
+ARG APK_TIPO=debug
+ENV VITE_API_URL=${VITE_API_URL} APK_TIPO=${APK_TIPO}
+
+COPY . /src
+RUN --mount=type=cache,target=/root/.gradle \
+    --mount=type=cache,target=/root/.local/share/pnpm/store \
+    construir-apk
+
+# ---- Solo el APK (para `--output`) -----------------------------------------------------------
+FROM scratch AS export
+COPY --from=build /salida/ /

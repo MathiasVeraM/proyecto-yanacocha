@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.config import CORS_ORIGINS
 from src.proxy import crear_cliente_http
-from src.rutas import accesos_router, actividades_router, gestion_animal_router
+from src.rutas import accesos_router, actividades_router, gestion_animal_router, notificaciones_router
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(accesos_router.router)
 app.include_router(gestion_animal_router.router)
 app.include_router(actividades_router.router)
+app.include_router(notificaciones_router.router)
 
 # Liveness del propio gateway. Va directo en la app, fuera de los routers /api/*, así que no pasa por
 # mapa_rutas ni por el proxy: no se agrega al mapa ni se reenvía a ningún servicio. No consulta a los

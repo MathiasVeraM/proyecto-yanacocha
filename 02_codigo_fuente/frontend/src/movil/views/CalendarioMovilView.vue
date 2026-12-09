@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { diaCorto, diaLargo, deIso, lunesDe, nombreMes, sumarDias } from '@/config/actividades'
+import { diaCorto, diaLargo, deIso, lunesDe, nombreMes, sumarDias } from '@/compartido/config/actividades'
 import ListaActividadesMovil from '../components/ListaActividadesMovil.vue'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'

@@ -30,6 +30,8 @@ def session_factory():
         "sqlite://",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
+        # SQLite no tiene esquemas: las tablas de notificaciones se crean sin prefijo
+        execution_options={"schema_translate_map": {"notificaciones": None}},
     )
     Base.metadata.create_all(engine)
     yield sessionmaker(autocommit=False, autoflush=False, bind=engine)
