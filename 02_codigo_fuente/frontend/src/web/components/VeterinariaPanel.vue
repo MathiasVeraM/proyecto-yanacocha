@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import AppBadge from '@/web/components/AppBadge.vue'
+import AppBadge from '@/compartido/components/AppBadge.vue'
 import VeterinariaRegistroModal from '@/web/components/VeterinariaRegistroModal.vue'
 import { ApiError } from '@/compartido/api/http'
 import { cargarEnDosPasadas, type Pasada } from '@/compartido/api/cache'
-import { consultas } from '@/web/api/consultas'
-import { formatearFecha } from '@/web/config/animales'
+import { consultas } from '@/compartido/api/consultas'
+import { formatearFecha } from '@/compartido/config/animales'
 import { useAuthStore } from '@/compartido/stores/auth'
 import type {
   Diagnostico,
@@ -13,7 +13,7 @@ import type {
   SignosVitalesHistorial,
   Tratamiento,
   UnidadFrecuenciaTratamiento,
-} from '@/web/types/veterinaria'
+} from '@/compartido/types/veterinaria'
 
 // fechaIngreso: para que un tratamiento no empiece antes del ingreso del animal
 const props = defineProps<{ idAnimal: number; nombreEjemplar?: string; fechaIngreso?: string }>()

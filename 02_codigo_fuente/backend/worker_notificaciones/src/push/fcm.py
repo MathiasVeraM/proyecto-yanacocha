@@ -1,8 +1,12 @@
+import logging
+
 import firebase_admin
 from firebase_admin import credentials, exceptions, messaging
 
 from src.eventos.catalogo import Prioridad
 from src.servicio.puertos import EstadoEnvio, MensajePush, ResultadoEnvio
+
+logger = logging.getLogger(__name__)
 
 # Canales de notificación de Android. La app móvil debe crearlos con estos mismos id.
 CANAL_ALTA = "canal_critico"
@@ -44,4 +48,5 @@ class EnviadorFcm:
 
 def crear_enviador_fcm(ruta_credenciales: str) -> EnviadorFcm:
     app = firebase_admin.initialize_app(credentials.Certificate(ruta_credenciales))
+    logger.info("Push por FCM activado (proyecto %s)", app.project_id)
     return EnviadorFcm(app)

@@ -1,4 +1,4 @@
-import { request } from '../../compartido/api/http'
+import { request } from './http'
 import type { Rol, RolCreate, RolUpdate } from '@/compartido/types'
 
 export const rolesApi = {

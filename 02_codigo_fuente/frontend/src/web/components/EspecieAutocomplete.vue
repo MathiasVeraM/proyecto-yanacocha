@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import { taxonomiaApi } from '@/web/api/animales'
+import { taxonomiaApi } from '@/compartido/api/animales'
 import { ApiError } from '@/compartido/api/http'
 import type { SugerenciaTaxonomia, Taxonomia } from '@/compartido/types/animales'
 

@@ -3,11 +3,11 @@ import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import AppSidebar from '@/web/components/AppSidebar.vue'
 import NotificacionesCampana from '@/web/components/NotificacionesCampana.vue'
-import UserAvatar from '@/web/components/UserAvatar.vue'
+import UserAvatar from '@/compartido/components/UserAvatar.vue'
 import { useMenuLateral } from '@/web/composables/useMenuLateral'
 import { useAuthStore } from '@/compartido/stores/auth'
 import { useNotificacionesStore } from '@/compartido/stores/notificaciones'
-import { useRolesStore } from '@/web/stores/roles'
+import { useRolesStore } from '@/compartido/stores/roles'
 
 const auth = useAuthStore()
 const router = useRouter()

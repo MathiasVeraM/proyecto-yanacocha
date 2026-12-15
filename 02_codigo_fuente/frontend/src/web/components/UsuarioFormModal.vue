@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
-import { usuariosApi } from '@/web/api/usuarios'
+import { usuariosApi } from '@/compartido/api/usuarios'
 import { ApiError } from '@/compartido/api/http'
-import { useRolesStore } from '@/web/stores/roles'
+import { useRolesStore } from '@/compartido/stores/roles'
 import type { Usuario, UsuarioUpdate } from '@/compartido/types'
 
 const props = defineProps<{

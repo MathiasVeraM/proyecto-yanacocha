@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 from firebase_admin import exceptions, messaging
 
@@ -60,9 +62,18 @@ def test_otros_errores_son_envio_fallido_sin_lanzar_excepcion(monkeypatch, excep
 
 def test_crear_enviador_fcm_inicializa_firebase_con_la_credencial(monkeypatch):
     credencial = object()
+    app = SimpleNamespace(project_id="proyecto-test")
+    credenciales_inicializadas = []
+
     monkeypatch.setattr(fcm.credentials, "Certificate", lambda ruta: credencial if ruta == "firebase.json" else None)
-    monkeypatch.setattr(fcm.firebase_admin, "initialize_app", lambda cred: ("app", cred))
+
+    def inicializar_app(cred):
+        credenciales_inicializadas.append(cred)
+        return app
+
+    monkeypatch.setattr(fcm.firebase_admin, "initialize_app", inicializar_app)
 
     enviador = fcm.crear_enviador_fcm("firebase.json")
 
-    assert enviador._app == ("app", credencial)
+    assert credenciales_inicializadas == [credencial]
+    assert enviador._app is app

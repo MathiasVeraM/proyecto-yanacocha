@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
-import { animalesApi } from '@/web/api/animales'
+import { animalesApi } from '@/compartido/api/animales'
 import { ApiError } from '@/compartido/api/http'
 import type { Animal, EstadoAnimal } from '@/compartido/types/animales'
 

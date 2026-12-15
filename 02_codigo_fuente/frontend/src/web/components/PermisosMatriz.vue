@@ -4,10 +4,10 @@ import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import ModuloFormModal from './ModuloFormModal.vue'
 import RolFormModal from './RolFormModal.vue'
 import { modulosApi } from '@/web/api/modulos'
-import { rolesApi } from '@/web/api/roles'
+import { rolesApi } from '@/compartido/api/roles'
 import { ApiError } from '@/compartido/api/http'
 import { usePermisosStore } from '@/web/stores/permisos'
-import { useRolesStore } from '@/web/stores/roles'
+import { useRolesStore } from '@/compartido/stores/roles'
 import type { Modulo, Rol } from '@/compartido/types'
 
 // El backend protege este rol: no se puede eliminar ni quitarle permisos

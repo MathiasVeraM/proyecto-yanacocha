@@ -81,7 +81,7 @@ const registra = computed(() => auth.permisos.completarActividades)
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
+  padding: 8px 16px 16px;
 }
 
 .resumen {

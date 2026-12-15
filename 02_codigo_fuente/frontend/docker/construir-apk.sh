@@ -17,6 +17,11 @@ export VITE_APP_MOVIL=true
 
 echo "==> API del APK: $VITE_API_URL  (tipo: $TIPO)"
 
+# La configuración de Firebase no se versiona: sin ella el APK funciona, pero no recibe notificaciones push
+if [ ! -s "$SRC/android/app/google-services.json" ]; then
+  echo "==> AVISO: falta android/app/google-services.json; el APK no recibirá notificaciones push." >&2
+fi
+
 echo "==> 1/5 Copiando el código"
 mkdir -p "$WORK"
 rsync -a --delete \
