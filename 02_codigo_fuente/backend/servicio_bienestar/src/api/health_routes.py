@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -15,7 +17,7 @@ def liveness():
 
 
 @router.get("/ready")
-def readiness(db: Session = Depends(get_db)):
+def readiness(db: Annotated[Session, Depends(get_db)]):
     """El servicio está listo para recibir tráfico: la base de datos responde."""
     if not SaludService.base_de_datos_disponible(db):
         return JSONResponse(

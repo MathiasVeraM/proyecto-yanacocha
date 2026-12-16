@@ -22,12 +22,12 @@ WORKDIR /app
 # ---------- Etapa builder: compila las dependencias de ejecución en wheels ----------
 FROM base AS builder
 COPY requirements.txt .
-RUN pip wheel --wheel-dir /wheels -r requirements.txt
+RUN pip wheel --require-hashes --only-binary=:all: --wheel-dir /wheels -r requirements.txt
 
 # ---------- Etapa test: solo para correr pytest dentro de un contenedor (no es la imagen final) ----------
 FROM base AS test
 COPY requirements.txt requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt
+RUN pip install --require-hashes --only-binary=:all: -r requirements-dev.txt
 COPY pytest.ini ./
 COPY src ./src
 COPY tests ./tests
@@ -39,7 +39,7 @@ FROM base AS runtime
 COPY requirements.txt .
 # Las wheels se montan desde builder: se instalan sin red y no quedan en ninguna capa
 RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
-    pip install --no-index --find-links=/wheels -r requirements.txt
+    pip install --require-hashes --only-binary=:all: --no-index --find-links=/wheels -r requirements.txt
 # Solo el código de la aplicación; pertenece a root, así que el usuario de ejecución no puede modificarlo
 COPY src ./src
 USER app
