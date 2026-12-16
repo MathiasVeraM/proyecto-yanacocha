@@ -14,8 +14,8 @@ alLimpiar(() => {
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { animalesApi } from '@/web/api/animales'
-import { iniciales } from '@/web/config/animales'
+import { animalesApi } from '@/compartido/api/animales'
+import { iniciales } from '@/compartido/config/animales'
 
 const props = defineProps<{ url: string | null; nombre: string }>()
 

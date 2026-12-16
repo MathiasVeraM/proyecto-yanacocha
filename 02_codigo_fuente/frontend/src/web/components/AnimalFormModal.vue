@@ -2,11 +2,11 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
 import EspecieAutocomplete from './EspecieAutocomplete.vue'
-import { animalesApi, recintosApi, taxonomiaApi } from '@/web/api/animales'
-import { consultas } from '@/web/api/consultas'
+import { animalesApi, recintosApi, taxonomiaApi } from '@/compartido/api/animales'
+import { consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
 import { optimizarFoto } from '@/web/utils/fotos'
-import { CLASES, ESTADOS_ANIMAL, ESTADOS_EN_CENTRO, SEXOS, hoyIso, nombreClase } from '@/web/config/animales'
+import { CLASES, ESTADOS_ANIMAL, ESTADOS_EN_CENTRO, SEXOS, hoyIso, nombreClase } from '@/compartido/config/animales'
 import type { Animal, EstadoAnimal, Recinto, Sexo, Taxonomia } from '@/compartido/types/animales'
 
 const props = defineProps<{

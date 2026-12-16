@@ -1,5 +1,5 @@
-import { API_URL, ApiError, request } from '../../compartido/api/http'
-import { invalidar } from '../../compartido/api/cache'
+import { API_URL, ApiError, request } from './http'
+import { invalidar } from './cache'
 import { useAuthStore } from '@/compartido/stores/auth'
 import type {
   Animal,

@@ -1,6 +1,7 @@
 // Tipos que reflejan los esquemas de notificaciones del servicio de accesos
 
 export type PrioridadNotificacion = 'normal' | 'alta'
+export type PlataformaDispositivo = 'android' | 'web'
 
 export interface Notificacion {
   id_notificacion: number

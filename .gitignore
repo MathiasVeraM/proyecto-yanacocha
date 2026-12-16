@@ -16,6 +16,8 @@ __pycache__/
 
 # Credencial de Firebase del worker de notificaciones (cuenta de servicio)
 02_codigo_fuente/backend/worker_notificaciones/secretos/
+# Configuracion de Firebase de la app movil (se coloca a mano; el APK se construye con ella)
+02_codigo_fuente/frontend/android/app/google-services.json
 
 # Cobertura de pruebas de manera local
 .coverage

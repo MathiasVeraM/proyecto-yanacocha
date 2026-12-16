@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { rolesApi } from '@/web/api/roles'
+import { rolesApi } from '@/compartido/api/roles'
 import type { Rol } from '@/compartido/types'
 
 // Catálogo de roles compartido entre el layout, la tabla y el formulario

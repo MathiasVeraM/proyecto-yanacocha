@@ -44,9 +44,8 @@ const mover = (dias: number) => (fecha.value = sumarDias(fecha.value, dias))
 
 <template>
   <div class="vista">
-    <header class="cabecera">
-      <h1>Calendario</h1>
-      <button v-if="fecha !== store.hoy" class="hoy" @click="fecha = store.hoy">Ir a hoy</button>
+    <header v-if="fecha !== store.hoy" class="cabecera">
+      <button class="hoy" @click="fecha = store.hoy">Ir a hoy</button>
     </header>
 
     <section class="semana" aria-label="Semana">
@@ -91,19 +90,12 @@ const mover = (dias: number) => (fecha.value = sumarDias(fecha.value, dias))
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
+  padding: 8px 16px 16px;
 }
 
 .cabecera {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-h1 {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 600;
+  justify-content: flex-end;
 }
 
 .hoy {

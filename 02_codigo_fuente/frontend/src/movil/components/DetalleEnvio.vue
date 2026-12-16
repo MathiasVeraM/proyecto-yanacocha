@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/compartido/stores/auth'
 import { CATEGORIAS_OBSERVACION } from '@/compartido/config/actividades'
 import { useActividadesMovilStore } from '../stores/actividades'
 import { useSincronizacionStore } from '../stores/sincronizacion'
 
-const router = useRouter()
-const auth = useAuthStore()
+// Detalle del envío de lo registrado sin conexión: se abre desde el aviso de Planificación
 const actividades = useActividadesMovilStore()
 const sync = useSincronizacionStore()
 
@@ -16,20 +13,10 @@ function titulo(idActividad: number) {
 }
 
 const hora = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`
-
-async function salir() {
-  // Lo que quedó sin enviar se conserva en el teléfono y se envía al volver a entrar
-  await sync.detener()
-  actividades.limpiar()
-  auth.logout()
-  router.push({ name: 'login' })
-}
 </script>
 
 <template>
-  <div class="vista">
-    <h1>Envío de datos</h1>
-
+  <div class="detalle">
     <section class="estado" :class="{ sin: !sync.hayRed }">
       <p class="titulo">
         {{ sync.sincronizando ? 'Enviando…' : sync.hayRed ? 'Con conexión' : 'Sin conexión' }}
@@ -42,6 +29,7 @@ async function salir() {
       <p v-if="sync.errorEnvio" class="error">{{ sync.errorEnvio }}</p>
       <p v-if="sync.ultimoEnvio" class="sutil">Último envío: {{ hora(sync.ultimoEnvio) }}</p>
       <button
+        type="button"
         class="m-btn m-btn-primario"
         :disabled="!sync.totalPendientes || sync.sincronizando || !sync.hayRed"
         @click="sync.sincronizar()"
@@ -51,7 +39,7 @@ async function salir() {
     </section>
 
     <section v-if="sync.pendientes.length">
-      <h2>Por enviar</h2>
+      <h3>Por enviar</h3>
       <ul class="lista">
         <li v-for="op in sync.pendientes" :key="op.tipo === 'completar' ? op.id_local : op.id_cliente">
           <strong>{{ op.tipo === 'completar' ? 'Marcada como hecha' : 'Observación' }}</strong>
@@ -67,51 +55,39 @@ async function salir() {
     </section>
 
     <section v-if="sync.rechazadas.length">
-      <h2>No se pudieron guardar</h2>
+      <h3>No se pudieron guardar</h3>
       <ul class="lista">
         <li v-for="r in sync.rechazadas" :key="r.id" class="rechazada">
           <strong>{{ r.tipo === 'completar' ? 'Marcar como hecha' : 'Observación' }}</strong>
           <span>{{ titulo(r.id_actividad) }}</span>
           <span class="sutil">{{ r.motivo }}</span>
-          <button class="descartar" @click="sync.descartarRechazada(r.id)">Entendido</button>
+          <button type="button" class="descartar" @click="sync.descartarRechazada(r.id)">Entendido</button>
         </li>
       </ul>
-    </section>
-
-    <section class="cuenta">
-      <p class="sutil">Sesión: {{ auth.payload?.sub }}</p>
-      <button class="m-btn m-btn-secundario m-btn-bloque" @click="salir">Cerrar sesión</button>
     </section>
   </div>
 </template>
 
 <style scoped>
-.vista {
+.detalle {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 16px;
+  gap: 16px;
 }
 
-h1 {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 600;
-}
-
-h2 {
-  font-size: 15px;
+h3 {
   margin-bottom: 8px;
+  font-size: 15px;
 }
 
 .estado {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
   padding: 16px;
   border-radius: var(--radius-md);
   background: var(--color-primary-soft);
-  align-items: flex-start;
 }
 
 .estado.sin {
@@ -119,8 +95,8 @@ h2 {
 }
 
 .titulo {
-  font-weight: 700;
   font-size: 18px;
+  font-weight: 700;
 }
 
 .sutil {
@@ -134,22 +110,22 @@ h2 {
 }
 
 .lista {
-  list-style: none;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 0;
+  list-style: none;
 }
 
 .lista li {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
   padding: 12px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  align-items: flex-start;
 }
 
 .rechazada {
@@ -157,18 +133,11 @@ h2 {
 }
 
 .descartar {
-  margin-top: 6px;
   min-height: 44px;
+  margin-top: 6px;
   padding: 0 14px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
-}
-
-.cuenta {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 8px;
 }
 </style>
