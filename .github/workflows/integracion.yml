@@ -45,12 +45,12 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      # Las cuatro imágenes se construyen en paralelo y sus capas se guardan en la caché de GitHub Actions
+      # Las cinco imágenes se construyen en paralelo y sus capas se guardan en la caché de GitHub Actions
       - name: Construir imágenes (en paralelo, con caché de capas)
         uses: docker/bake-action@v6
         with:
           files: 02_codigo_fuente/backend/docker-compose.test.yml
-          targets: gateway,accesos,gestion-animal,actividades
+          targets: gateway,accesos,gestion-animal,actividades,bienestar
           load: true
           set: |
             gateway.cache-from=type=gha,scope=integracion-gateway
@@ -61,6 +61,8 @@ jobs:
             gestion-animal.cache-to=type=gha,scope=integracion-gestion-animal,mode=max
             actividades.cache-from=type=gha,scope=integracion-actividades
             actividades.cache-to=type=gha,scope=integracion-actividades,mode=max
+            bienestar.cache-from=type=gha,scope=integracion-bienestar
+            bienestar.cache-to=type=gha,scope=integracion-bienestar,mode=max
 
       - name: Levantar el entorno de pruebas
         working-directory: 02_codigo_fuente/backend

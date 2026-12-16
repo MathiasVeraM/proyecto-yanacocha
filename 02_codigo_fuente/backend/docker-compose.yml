@@ -3,9 +3,9 @@
 # NO incluye base de datos: cada servicio usa el DATABASE_URL de SU PROPIO .env, igual que al
 # ejecutarlo a mano. Los secretos (DATABASE_URL, SECRET_KEY, ...) no están en este archivo.
 #
-#   Requisitos: que existan  gateway/.env, servicio_accesos/.env, servicio_gestion_animal/.env y
-#   servicio_actividades/.env  (ver el .env.example de cada carpeta). La SECRET_KEY debe ser la misma en los cuatro.
-#   También worker_notificaciones/.env (ver su .env.example).
+#   Requisitos: que existan  gateway/.env, servicio_accesos/.env, servicio_gestion_animal/.env,
+#   servicio_actividades/.env y servicio_bienestar/.env  (ver el .env.example de cada carpeta). La SECRET_KEY debe
+#   ser la misma en los cinco. También worker_notificaciones/.env (ver su .env.example).
 #   Además, RABBITMQ_USER y RABBITMQ_PASSWORD en el .env de esta carpeta (ver .env.example): las usa el
 #   broker de eventos de notificaciones y las URL de conexión de los servicios que publican.
 #
@@ -117,6 +117,41 @@ services:
         condition: service_healthy
     networks: [backend]
 
+  # Índice de bienestar animal (HU-13). La misma imagen corre la API y el worker de recálculo.
+  bienestar:
+    <<: *endurecido
+    build:
+      context: ./servicio_bienestar
+      target: runtime
+    image: yanacocha-bienestar:local
+    env_file: ./servicio_bienestar/.env
+    networks: [backend]
+    # El HEALTHCHECK (GET /health) viene definido en el Dockerfile
+
+  # Recalcula el índice cuando llegan eventos de gestión animal y actividades, y una vez al día. No expone ningún puerto.
+  worker-bienestar:
+    <<: *endurecido
+    image: yanacocha-bienestar:local
+    command: ["python", "-m", "src.worker"]
+    env_file: ./servicio_bienestar/.env
+    environment:
+      RABBITMQ_URL: *rabbitmq-url
+    # Carpeta privada del latido (el sistema de archivos es de solo lectura); solo la escribe el usuario del worker
+    tmpfs: ["/tmp", "/run/worker:uid=10001,gid=10001,mode=0700"]
+    # Sin puerto HTTP: se considera sano si el latido tiene menos de 60 s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/run/worker/latido') < 60 else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      bienestar:
+        condition: service_healthy
+    networks: [backend]
+
   gateway:
     <<: *endurecido
     build:
@@ -128,6 +163,7 @@ services:
       ACCESSOS_SERVICE_URL: http://accesos:8001
       GESTION_ANIMAL_SERVICE_URL: http://gestion-animal:8002
       ACTIVIDADES_SERVICE_URL: http://actividades:8003
+      BIENESTAR_SERVICE_URL: http://bienestar:8005
     ports:
       # Único puerto publicado. En local escucha solo en 127.0.0.1; en el servidor se puede
       # cambiar con GATEWAY_BIND_ADDRESS=0.0.0.0 (ver .env.example)
@@ -138,6 +174,8 @@ services:
       gestion-animal:
         condition: service_healthy
       actividades:
+        condition: service_healthy
+      bienestar:
         condition: service_healthy
     networks: [backend]
 

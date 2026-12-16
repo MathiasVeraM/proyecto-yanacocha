@@ -22,6 +22,9 @@ export interface PermisosRol {
   gestionarActividades: boolean
   // Marcar como hecha y agregar observaciones
   completarActividades: boolean
+  // ---- Bienestar animal ----
+  // Cambiar las ponderaciones del índice (los demás roles las ven en modo lectura)
+  cambiarPonderaciones: boolean
 }
 
 export function permisosDeRol(idRol: number | null | undefined): PermisosRol {
@@ -33,5 +36,6 @@ export function permisosDeRol(idRol: number | null | undefined): PermisosRol {
     generarPdfVeterinaria: es(ROL.VETERINARIA, ROL.ADMIN),
     gestionarActividades: es(ROL.MANEJO_ANIMAL),
     completarActividades: es(ROL.MANEJO_ANIMAL, ROL.VOLUNTARIO),
+    cambiarPonderaciones: es(ROL.ADMIN),
   }
 }

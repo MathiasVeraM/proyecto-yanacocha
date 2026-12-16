@@ -88,6 +88,16 @@ La routing key es igual al campo `tipo` del mensaje.
 | `observacion.alerta` | servicio_actividades | La observación genera alerta de la HU-10 (Comportamiento o Estado Físico con severidad media o alta). Se publica además de `observacion.registrada` |
 | `donacion.ingresada` | *(nadie todavía)* | Reservado: está en el catálogo, pero ningún servicio lo publica hasta que exista el módulo de donaciones |
 
+En el mismo exchange se publican además estos eventos, que **no generan notificaciones** (este worker no los
+escucha): los consume el worker de recálculo de `servicio_bienestar` (ver su README). Siguen el mismo formato de mensaje.
+
+| `tipo` | Lo publica | Cuándo | Claves de `datos` |
+|---|---|---|---|
+| `diagnostico.guardado` | servicio_gestion_animal | Se crea o edita un diagnóstico | `id_animal`, `id_diagnostico` |
+| `tratamiento.guardado` | servicio_gestion_animal | Se crea o edita un tratamiento | `id_animal`, `id_tratamiento` |
+| `actividad.completada` | servicio_actividades | Se completa una actividad (también desde la sincronización offline) | `id_actividad` y, si tiene, `id_animal` |
+| `actividad.reabierta` | servicio_actividades | Se reabre una actividad completada | `id_actividad` y, si tiene, `id_animal` |
+
 No se publica nada cuando una operación se repite sin cambiar nada (por ejemplo, el reintento de una
 observación sincronizada desde el modo offline con el mismo `id_cliente`).
 

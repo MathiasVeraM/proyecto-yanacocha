@@ -60,6 +60,33 @@ export function generaAlerta(categoria: CategoriaObservacion, severidad: Severid
   return categoria !== 'recinto' && severidad !== 'bajo'
 }
 
+// ---- Guía de severidad (HU-13) ----
+// Ayuda a elegir el nivel con el mismo criterio. Los puntos son los que la observación resta en el
+// índice de bienestar durante 30 días (deben coincidir con PENALIZACION_SEVERIDAD de servicio_bienestar).
+
+export const GUIA_SEVERIDAD: Record<SeveridadObservacion, { label: string; puntos: number; criterio: string }> = {
+  bajo: { label: 'Bajo', puntos: 5, criterio: 'no afecta su rutina; solo hay que vigilar.' },
+  medio: { label: 'Medio', puntos: 15, criterio: 'afecta su rutina o se repite; atender en los próximos días.' },
+  alto: { label: 'Alto', puntos: 30, criterio: 'pone en riesgo al animal; requiere atención veterinaria ya.' },
+}
+
+export const EJEMPLOS_SEVERIDAD: Record<CategoriaObservacion, Record<SeveridadObservacion, string>> = {
+  recinto: { bajo: 'bebedero sucio.', medio: 'malla dañada, sin riesgo de fuga.', alto: 'riesgo de fuga o de lesión.' },
+  comportamiento: {
+    bajo: 'más quieto que de costumbre.',
+    medio: 'comió menos de la mitad.',
+    alto: 'no comió nada o está agresivo.',
+  },
+  estado_fisico: { bajo: 'pelaje opaco.', medio: 'cojea, pero apoya la pata.', alto: 'herida abierta o no se levanta.' },
+}
+
+// Dominio del índice de bienestar en el que cuenta cada categoría
+export const DOMINIO_DE_CATEGORIA: Record<CategoriaObservacion, string> = {
+  recinto: 'Ambiente',
+  comportamiento: 'Comportamiento',
+  estado_fisico: 'Salud',
+}
+
 // ---- Horas ----
 
 export function aMinutos(hora: string) {

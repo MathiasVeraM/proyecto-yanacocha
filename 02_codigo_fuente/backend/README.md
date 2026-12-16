@@ -1,7 +1,7 @@
 # Backend - Yanacocha
 
-Microservicios FastAPI (Python 3.12) detrás de un API Gateway. Una sola base PostgreSQL con tres esquemas
-(`public`, `gestion_animal`, `actividades`).
+Microservicios FastAPI (Python 3.12) detrás de un API Gateway. Una sola base PostgreSQL con los esquemas
+`public`, `gestion_animal`, `actividades`, `notificaciones` y `bienestar`.
 
 | Carpeta | Puerto | Qué hace |
 |---|---|---|
@@ -9,6 +9,7 @@ Microservicios FastAPI (Python 3.12) detrás de un API Gateway. Una sola base Po
 | `servicio_accesos/` | 8001 | Login, usuarios, roles, módulos y permisos (esquema `public`) |
 | `servicio_gestion_animal/` | 8002 | Taxonomía, recintos, animales, diagnósticos y tratamientos. Llama por HTTP a Actividades para generar las dosis (`ACTIVIDADES_SERVICE_URL`) |
 | `servicio_actividades/` | 8003 | Actividades, dietas, tomas, dosis de tratamientos y observaciones. Lee tablas de los otros esquemas |
+| `servicio_bienestar/` | 8005 | Índice de bienestar animal (HU-13): API y worker de recálculo en la misma imagen. Lee tablas de los otros esquemas ([README](servicio_bienestar/README.md)) |
 
 ## Variables de entorno
 
@@ -16,7 +17,8 @@ Cada servicio lee su propio `.env` (hay un `.env.example` en cada carpeta). Regl
 
 - La **misma `SECRET_KEY`** en el gateway y en los tres servicios.
 - El gateway necesita las URLs de los servicios: `ACCESSOS_SERVICE_URL` (con doble S, así se llama en el código),
-  `GESTION_ANIMAL_SERVICE_URL` y `ACTIVIDADES_SERVICE_URL`. Gestión Animal también usa `ACTIVIDADES_SERVICE_URL`.
+  `GESTION_ANIMAL_SERVICE_URL`, `ACTIVIDADES_SERVICE_URL` y `BIENESTAR_SERVICE_URL`. Gestión Animal también usa
+  `ACTIVIDADES_SERVICE_URL`.
 - Los servicios con base de datos necesitan `DATABASE_URL` (`postgresql://usuario:clave@host:5432/base`).
 - Los `.env` no se suben al repositorio (`.gitignore`). Nunca se escriben secretos en Dockerfiles, compose ni workflows.
 

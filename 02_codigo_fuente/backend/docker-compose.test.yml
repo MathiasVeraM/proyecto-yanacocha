@@ -96,6 +96,7 @@ services:
       - ./servicio_gestion_animal/sql:/sql/gestion_animal:ro
       - ./servicio_actividades/sql:/sql/actividades:ro
       - ./worker_notificaciones/sql:/sql/notificaciones:ro
+      - ./servicio_bienestar/sql:/sql/bienestar:ro
     depends_on:
       db:
         condition: service_healthy
@@ -152,6 +153,19 @@ services:
     depends_on: *espera-inicializacion
     networks: [datos, servicios]
 
+  # Sin RabbitMQ en este entorno: el índice se calcula al consultarlo (no corre el worker de recálculo)
+  bienestar:
+    <<: *endurecido
+    build:
+      context: ./servicio_bienestar
+      target: runtime
+    image: yanacocha-bienestar:test
+    environment:
+      <<: *jwt
+      DATABASE_URL: *database-url
+    depends_on: *espera-inicializacion
+    networks: [datos, servicios]
+
   gateway:
     <<: *endurecido
     build:
@@ -163,6 +177,7 @@ services:
       ACCESSOS_SERVICE_URL: http://accesos:8001
       GESTION_ANIMAL_SERVICE_URL: http://gestion-animal:8002
       ACTIVIDADES_SERVICE_URL: http://actividades:8003
+      BIENESTAR_SERVICE_URL: http://bienestar:8005
       CORS_ORIGINS: http://localhost:5173
     ports:
       # Único puerto publicado, solo en la máquina local
@@ -173,6 +188,8 @@ services:
       gestion-animal:
         condition: service_healthy
       actividades:
+        condition: service_healthy
+      bienestar:
         condition: service_healthy
     networks: [servicios, edge]
 

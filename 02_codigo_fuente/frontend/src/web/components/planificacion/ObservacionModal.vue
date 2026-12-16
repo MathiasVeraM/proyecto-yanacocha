@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
+import GuiaSeveridad from '@/compartido/components/GuiaSeveridad.vue'
 import { CATEGORIAS_OBSERVACION, SEVERIDADES, generaAlerta } from '@/compartido/config/actividades'
 import type { Actividad, CategoriaObservacion, ObservacionCreate, SeveridadObservacion } from '@/compartido/types/actividades'
 
@@ -97,6 +98,7 @@ const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.sli
               <i aria-hidden="true" />{{ capitalizar(sev) }}
             </button>
           </div>
+          <GuiaSeveridad :categoria="form.categoria" :severidad="form.severidad" />
         </div>
 
         <div class="campo">

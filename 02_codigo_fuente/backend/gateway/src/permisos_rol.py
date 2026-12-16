@@ -61,6 +61,17 @@ REGLAS_ESCRITURA: list[tuple[re.Pattern, Optional[frozenset[int]]]] = [
         re.compile(r"^/api/actividades(/.*)?$"),
         frozenset({ID_ROL_MANEJO_ANIMAL}),
     ),
+    # ---- Bienestar animal (HU-13) ----
+    # Las ponderaciones del índice solo las cambia el administrador
+    (
+        re.compile(r"^/api/bienestar/ponderaciones$"),
+        frozenset({ID_ROL_ADMIN}),
+    ),
+    # Los cálculos no se crean, editan ni borran desde fuera: ningún rol puede escribir (CA-05)
+    (
+        re.compile(r"^/api/bienestar(/.*)?$"),
+        frozenset(),
+    ),
 ]
 
 

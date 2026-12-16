@@ -7,6 +7,7 @@
 #   2. gestion_animal/NN_*.sql           -> esquema gestion_animal (01 al 07 hoy)
 #   3. actividades/NN_*.sql              -> esquema actividades (01 al 05 hoy)
 #   4. notificaciones/NN_*.sql           -> esquema notificaciones (del worker; 01 hoy)
+#   5. bienestar/NN_*.sql                -> esquema bienestar (índice de bienestar, HU-13; 01 hoy)
 # Los scripts NN_*.sql nuevos se ejecutan solos, en orden numérico.
 #
 # Conexión: variables PGHOST, PGUSER, PGPASSWORD y PGDATABASE (las define el compose).
@@ -31,7 +32,7 @@ fi
 
 ejecutar "$SQL_DIR/accesos/gestion_usuarios.sql"
 
-for directorio in gestion_animal actividades notificaciones; do
+for directorio in gestion_animal actividades notificaciones bienestar; do
     encontrados=0
     for archivo in "$SQL_DIR/$directorio"/[0-9][0-9]_*.sql; do
         [ -f "$archivo" ] || continue

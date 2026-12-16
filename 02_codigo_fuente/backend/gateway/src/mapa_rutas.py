@@ -6,7 +6,7 @@ rutas que no exigen permiso de módulo, listarlas en RUTAS_PUBLICAS o RUTAS_SOLO
 from dataclasses import dataclass
 from typing import Optional
 
-from src.modulos import MODULO_ACCESOS, MODULO_FICHAS_EJEMPLARES, MODULO_PLANIFICACION
+from src.modulos import MODULO_ACCESOS, MODULO_ESTADISTICAS, MODULO_FICHAS_EJEMPLARES, MODULO_PLANIFICACION
 
 NIVEL_PUBLICA = "publica"  # no exige token
 NIVEL_TOKEN = "token"  # exige token válido, sin permiso de módulo
@@ -38,6 +38,8 @@ MAPA_MODULOS = {
     "/api/auth": MODULO_ACCESOS,
     "/api/animales": MODULO_FICHAS_EJEMPLARES,
     "/api/actividades": MODULO_PLANIFICACION,
+    # Módulo «Bienestar animal y Estadísticas»
+    "/api/bienestar": MODULO_ESTADISTICAS,
 }
 
 

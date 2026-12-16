@@ -6,6 +6,7 @@ import AnimalFormModal from '@/web/components/AnimalFormModal.vue'
 import AppBadge from '@/compartido/components/AppBadge.vue'
 import SalidaModal from '@/web/components/SalidaModal.vue'
 import VeterinariaPanel from '@/web/components/VeterinariaPanel.vue'
+import TarjetaBienestar from '@/web/components/bienestar/TarjetaBienestar.vue'
 import { cargarEnDosPasadas, fijar, type Pasada } from '@/compartido/api/cache'
 import { clavesCache, consultas } from '@/compartido/api/consultas'
 import { ApiError } from '@/compartido/api/http'
@@ -20,6 +21,8 @@ const props = defineProps<{ id: string }>()
 
 const auth = useAuthStore()
 const puedeVerPlanificacion = computed(() => auth.tieneAcceso(MODULO_PLANIFICACION))
+// Índice de bienestar (HU-13): lo ve quien tiene acceso al módulo de bienestar
+const puedeVerBienestar = computed(() => auth.tieneAcceso(MODULO_ESTADISTICAS))
 // Manejo de Animales solo ve el resumen; Veterinaria y Administración también la pestaña Veterinaria
 const puedeVerVeterinaria = computed(() => auth.permisos.verPestanaVeterinaria)
 const pestanaInicial = () => (puedeVerVeterinaria.value ? 'veterinaria' : 'resumen')
@@ -444,6 +447,8 @@ watch(tab, (valor) => {
       </article>
 
       <div class="columna">
+        <TarjetaBienestar v-if="puedeVerBienestar" :id-animal="Number(id)" />
+
         <article v-if="puedeVerPlanificacion" class="panel">
           <div class="panel-cabecera">
             <h2>Hoy</h2>
